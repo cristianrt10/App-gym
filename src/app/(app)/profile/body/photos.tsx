@@ -23,10 +23,10 @@ export function PhotoSection({ photos }: { photos: Photo[] }) {
     <div className="space-y-5">
       <div className="flex flex-wrap items-center gap-2">
         <select className={`${inputCls} w-auto`} value={pose} onChange={(e) => setPose(e.target.value)}>
-          <option value="front">Front</option><option value="side">Side</option><option value="back">Back</option>
+          <option value="front">Frente</option><option value="side">Perfil</option><option value="back">Espalda</option>
         </select>
-        <Button variant="secondary" onClick={() => ref.current?.click()} disabled={pending}>{pending ? <Loader2 size={14} className="animate-spin" /> : <Camera size={14} />} Upload photo</Button>
-        <span className="text-xs text-dim">JPEG/PNG/WebP up to 6 MB. Stored privately on your server.</span>
+        <Button variant="secondary" onClick={() => ref.current?.click()} disabled={pending}>{pending ? <Loader2 size={14} className="animate-spin" /> : <Camera size={14} />} Subir foto</Button>
+        <span className="text-xs text-dim">JPEG/PNG/WebP hasta 6 MB. Se guardan en privado en tu servidor.</span>
         <input ref={ref} type="file" accept="image/jpeg,image/png,image/webp" className="hidden" onChange={(e) => {
           const f = e.target.files?.[0];
           if (!f) return;
@@ -36,7 +36,7 @@ export function PhotoSection({ photos }: { photos: Photo[] }) {
         }} />
       </div>
 
-      {photos.length === 0 ? <EmptyState icon={<Camera size={26} />} title="No progress photos" body="Take photos in the same light and pose every 2–4 weeks for honest comparisons." /> : (
+      {photos.length === 0 ? <EmptyState icon={<Camera size={26} />} title="Sin fotos de progreso" body="Hazte fotos con la misma luz y pose cada 2–4 semanas para comparar con honestidad." /> : (
         <>
           {photos.length >= 2 && pa && pb && (
             <div>
@@ -64,7 +64,7 @@ export function PhotoSection({ photos }: { photos: Photo[] }) {
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={`/api/files/${p.path}`} alt={`${p.pose} ${p.day}`} className="h-full w-full object-cover" loading="lazy" />
                 <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 p-1.5 font-mono text-[9px] uppercase">{formatDay(p.day)} · {p.pose}</div>
-                <button onClick={() => run(() => deletePhotoAction(p.id))} className="absolute right-1 top-1 rounded bg-black/60 p-1 text-dim opacity-0 transition hover:text-danger group-hover:opacity-100" aria-label="Delete photo"><Trash2 size={12} /></button>
+                <button onClick={() => run(() => deletePhotoAction(p.id))} className="absolute right-1 top-1 rounded bg-black/60 p-1 text-dim opacity-0 transition hover:text-danger group-hover:opacity-100" aria-label="Borrar foto"><Trash2 size={12} /></button>
               </div>
             ))}
           </div>

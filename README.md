@@ -51,20 +51,23 @@ The same `Dockerfile` works on Fly.io, Render (paid plan with a disk) or any Doc
 | `UPLOAD_DIR` | No | Private storage for progress photos and avatars. Default: `./storage/uploads`. |
 | `ANTHROPIC_API_KEY` | For AI features | Turns on SYSTEM AI. See below. |
 | `AI_MODEL` | No | Default: `claude-opus-5-5`. |
+| `FOOD_DB_ONLINE` | No | Set to `false` to turn off the Open Food Facts search and barcode lookup. Default: on. |
 
 ## External services: what's real and what isn't
 
-The app has **one** external integration: the **Anthropic Claude API**, which powers:
+The app has two external services: the **Anthropic Claude API** (needs a key) and **Open Food Facts** (free, no key, used only for packaged-food search and barcodes). Claude powers:
 
 - the SYSTEM AI chat (streamed, using your real profile, training, recovery and nutrition data),
 - the AI training plan generator (saved as real routines),
 - adapting today's workout to your energy, soreness, time and equipment,
-- meal analysis from a photo and/or a description (it gives editable estimates and never saves without your review).
+- meal analysis from a photo and/or a description (it gives editable estimates and never saves without your review), including "fix it" corrections in plain words,
+- meal ideas that fit the calories and macros you still have left today.
 
 **Without `ANTHROPIC_API_KEY`, every AI surface clearly says "SYSTEM AI offline". No AI responses are simulated.** Everything else works fully offline:
 
-- The workout builder, 4 split templates, active workout mode, PRs and history.
-- A food database of about 55 common foods (approximate USDA values per 100 g), plus manual entry.
+- The workout builder, 4 split templates, active workout mode, PRs and history. Training extras: rule-based "today's target" (double progression), live PR pace, plate calculator, persistent rest timer with sound, keep-screen-on, reorder/remove exercises mid-workout, weekly volume guidance in the builder, a full history page with calendar, an all-time records page, per-exercise session logs and rep-max estimates, and muscle map views for levels, last-7-day sets and recovery.
+- A food database of about 115 common foods (approximate USDA values per 100 g) searchable in English or Spanish, plus manual entry.
+- Packaged-food search and barcode lookup through **Open Food Facts** (free, no key; crowd-sourced values shown with their brand and always editable). Camera barcode scanning uses the browser's BarcodeDetector (Chrome on Android); typing the number works everywhere.
 - Dashboard recommendations. These are rule-based and labelled **"System analysis · rule-based"** so they are never mistaken for AI.
 
 To get a key, sign in at <https://console.anthropic.com/>, open **Settings → API keys**, create a key and put it in `.env` as `ANTHROPIC_API_KEY=...`. Then restart the server. Each AI call is billed to that Anthropic account. Every request turns on Anthropic's server-side refusal fallback, so a declined request is retried on a fallback model instead of failing.
@@ -139,3 +142,7 @@ drizzle/            SQL migrations
 - SQLite fits a single server. Use Postgres for multi-instance hosting.
 - No password reset email yet, because no email provider is configured.
 - The anatomical map is a stylised SVG, not a medical illustration.
+
+## Idioma
+
+Toda la interfaz está en español (es-ES): pantallas, misiones, logros, ejercicios, alimentos, notificaciones y errores de validación (zod con `z.locales.es()` en `src/lib/zod-es.ts`). SYSTEM AI responde en español gracias a `LANGUAGE_RULE` en `src/lib/ai/client.ts`. Las claves internas (slugs, `STR/VIT/END/AGI/DISC`, rangos E–Nacional) no cambian; los atributos se muestran como FUE · VIT · RES · AGI · DIS.

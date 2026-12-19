@@ -22,6 +22,15 @@ export type HunterAggregate = {
   attrLevels: Record<string, number>;
   minAttributeLevel: number;
   musclesTrained: number;
+  /** Days on which every daily mission was claimed (DAILY_CLEAR bonus). */
+  perfectDays: number;
+  /** Weeks on which every weekly mission was claimed (W_CLEAR bonus). */
+  perfectWeeks: number;
+  specialsClaimed: number;
+  restDays: number;
+  /** Nights logged within the sleep target range (rewarded once per day). */
+  sleepNights: number;
+  minMuscleLevel: number;
 };
 
 const n = (v: unknown) => Number(v ?? 0);
@@ -52,6 +61,20 @@ export function collectStats(userId: string): HunterAggregate {
   const attrs = db.select().from(schema.attributes).where(eq(schema.attributes.userId, userId)).all();
   const muscles = db.select({ c: sql<number>`count(*)` }).from(schema.muscleProgress)
     .where(and(eq(schema.muscleProgress.userId, userId), sql`${schema.muscleProgress.totalSets} > 0`)).get();
+  const muscleXp = db.select({ xp: schema.muscleProgress.xp }).from(schema.muscleProgress).where(eq(schema.muscleProgress.userId, userId)).all();
+  const missionKinds = db
+    .select({
+      perfectDays: sql<number>`coalesce(sum(case when ${schema.missions.code} = 'DAILY_CLEAR' then 1 else 0 end),0)`,
+      perfectWeeks: sql<number>`coalesce(sum(case when ${schema.missions.code} = 'W_CLEAR' then 1 else 0 end),0)`,
+      specials: sql<number>`coalesce(sum(case when ${schema.missions.period} = 'special' then 1 else 0 end),0)`,
+    })
+    .from(schema.missions)
+    .where(and(eq(schema.missions.userId, userId), eq(schema.missions.status, "claimed")))
+    .get();
+  const restDays = db.select({ c: sql<number>`count(*)` }).from(schema.recoveryLogs)
+    .where(and(eq(schema.recoveryLogs.userId, userId), eq(schema.recoveryLogs.isRestDay, true))).get();
+  const sleepNights = db.select({ c: sql<number>`count(*)` }).from(schema.xpTransactions)
+    .where(and(eq(schema.xpTransactions.userId, userId), eq(schema.xpTransactions.target, "HUNTER"), sql`${schema.xpTransactions.sourceKey} like 'sleep:%'`, sql`${schema.xpTransactions.amount} > 0`)).get();
 
   const attrLevels: Record<string, number> = {};
   for (const a of attrs) attrLevels[a.key] = statLevel(a.xp).level;
@@ -76,5 +99,11 @@ export function collectStats(userId: string): HunterAggregate {
     attrLevels,
     minAttributeLevel: levels.length ? Math.min(...levels) : 1,
     musclesTrained: n(muscles?.c),
+    perfectDays: n(missionKinds?.perfectDays),
+    perfectWeeks: n(missionKinds?.perfectWeeks),
+    specialsClaimed: n(missionKinds?.specials),
+    restDays: n(restDays?.c),
+    sleepNights: n(sleepNights?.c),
+    minMuscleLevel: muscleXp.length ? Math.min(...muscleXp.map((m) => statLevel(m.xp).level)) : 1,
   };
 }

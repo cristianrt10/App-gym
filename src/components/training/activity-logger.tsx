@@ -1,4 +1,5 @@
 "use client";
+import { ACTIVITY_SUBTYPE_LABEL } from "@/lib/game/constants";
 
 import { useState } from "react";
 import { Footprints, HeartPulse, Loader2, StretchHorizontal, Trash2 } from "lucide-react";
@@ -8,8 +9,8 @@ import { Button, inputCls } from "@/components/ui";
 import { cn, fmt } from "@/lib/utils/cn";
 
 const SUBTYPES = {
-  cardio: [["walk", "Walk"], ["run", "Run"], ["cycle", "Cycle"], ["row", "Row"], ["swim", "Swim"], ["other", "Other"]],
-  mobility: [["stretching", "Stretching"], ["yoga", "Yoga"], ["mobility_flow", "Mobility flow"], ["foam_rolling", "Foam rolling"]],
+  cardio: [["walk", "Caminar"], ["run", "Correr"], ["cycle", "Bici"], ["row", "Remo"], ["swim", "Nadar"], ["other", "Otro"]],
+  mobility: [["stretching", "Estiramientos"], ["yoga", "Yoga"], ["mobility_flow", "Secuencia de movilidad"], ["foam_rolling", "Foam roller"]],
 } as const;
 
 export type ActivityRow = { id: string; type: string; subtype: string | null; durationMin: number; distanceKm: number | null; steps: number | null };
@@ -35,8 +36,8 @@ export function ActivityLogger({ today }: { today: ActivityRow[] }) {
 
   const tabs = [
     { k: "cardio" as const, label: "Cardio", icon: HeartPulse, def: "walk" },
-    { k: "mobility" as const, label: "Mobility", icon: StretchHorizontal, def: "stretching" },
-    { k: "steps" as const, label: "Steps", icon: Footprints, def: "" },
+    { k: "mobility" as const, label: "Movilidad", icon: StretchHorizontal, def: "stretching" },
+    { k: "steps" as const, label: "Pasos", icon: Footprints, def: "" },
   ];
 
   return (
@@ -59,24 +60,24 @@ export function ActivityLogger({ today }: { today: ActivityRow[] }) {
               ))}
             </div>
             <div className="grid grid-cols-2 gap-2">
-              <input className={inputCls} inputMode="decimal" placeholder="Minutes" value={minutes} onChange={(e) => setMinutes(e.target.value)} />
-              {type === "cardio" && <input className={inputCls} inputMode="decimal" placeholder="Distance km (opt.)" value={distance} onChange={(e) => setDistance(e.target.value)} />}
+              <input className={inputCls} inputMode="decimal" placeholder="Minutos" value={minutes} onChange={(e) => setMinutes(e.target.value)} />
+              {type === "cardio" && <input className={inputCls} inputMode="decimal" placeholder="Distancia km (opc.)" value={distance} onChange={(e) => setDistance(e.target.value)} />}
             </div>
           </>
         ) : (
-          <input className={inputCls} inputMode="numeric" placeholder="Steps today (from your phone or watch)" value={steps} onChange={(e) => setSteps(e.target.value.replace(/\D/g, ""))} />
+          <input className={inputCls} inputMode="numeric" placeholder="Pasos de hoy (del móvil o el reloj)" value={steps} onChange={(e) => setSteps(e.target.value.replace(/\D/g, ""))} />
         )}
-        <Button type="submit" className="w-full" disabled={pending}>{pending && <Loader2 size={14} className="animate-spin" />} Log {type}</Button>
+        <Button type="submit" className="w-full" disabled={pending}>{pending && <Loader2 size={14} className="animate-spin" />} Registrar {type === "cardio" ? "cardio" : type === "mobility" ? "movilidad" : "pasos"}</Button>
       </form>
       {today.length > 0 && (
         <ul className="mt-4 space-y-1.5">
           {today.map((a) => (
             <li key={a.id} className="flex items-center justify-between rounded-lg border border-line px-3 py-2 text-xs">
               <span className="capitalize text-muted">
-                <span className="text-fg">{a.type === "steps" ? `${fmt(a.steps ?? 0)} steps` : `${Math.round(a.durationMin)} min`}</span> · {a.subtype?.replace("_", " ") ?? a.type}
+                <span className="text-fg">{a.type === "steps" ? `${fmt(a.steps ?? 0)} pasos` : `${Math.round(a.durationMin)} min`}</span> · {a.subtype ? ACTIVITY_SUBTYPE_LABEL[a.subtype] ?? a.subtype : a.type === "steps" ? "pasos" : a.type}
                 {a.distanceKm ? ` · ${a.distanceKm} km` : ""}
               </span>
-              <button onClick={() => run(() => deleteActivityAction(a.id))} className="text-dim hover:text-danger" aria-label="Delete"><Trash2 size={13} /></button>
+              <button onClick={() => run(() => deleteActivityAction(a.id))} className="text-dim hover:text-danger" aria-label="Eliminar"><Trash2 size={13} /></button>
             </li>
           ))}
         </ul>

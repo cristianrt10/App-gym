@@ -82,7 +82,7 @@ test("sets logged impossibly fast earn reduced XP and a warning", () => {
     db.insert(schema.setLogs).values({ sessionId: s.id, exerciseId: ex.id, setIndex: i, reps: 5, weightKg: 60, completed: true, completedAt: startedAt }).run();
   }
   const r = m.workout.completeWorkoutSession(userId, s.id, "2026-03-04", [1], 7, undefined, new Date(startedAt.getTime() + 60_000));
-  assert.ok(r.warnings.some((w) => /faster/.test(w)));
+  assert.ok(r.warnings.some((w) => /más rápido/.test(w)));
   assert.ok(r.xp < 100, `xp ${r.xp}`);
 });
 

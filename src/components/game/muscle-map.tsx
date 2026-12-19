@@ -46,9 +46,11 @@ function Silhouette() {
   );
 }
 
-export type MuscleDatum = { muscle: MuscleKey; level: number; stale?: boolean };
+/** `display` replaces the "Nv. N" label (e.g. "6 series"); `muted` renders the region as inactive. */
+export type MuscleDatum = { muscle: MuscleKey; level: number; stale?: boolean; display?: string; muted?: boolean };
 
-function fillFor(level: number, stale?: boolean) {
+function fillFor(level: number, stale?: boolean, muted?: boolean) {
+  if (muted) return "rgba(255,255,255,0.035)";
   const t = Math.min(1, (level - 1) / 19);
   const alpha = 0.18 + t * 0.72;
   return stale ? `rgba(96,165,250,${0.12 + t * 0.3})` : `rgba(139,92,246,${alpha})`;
@@ -81,7 +83,7 @@ export function MuscleMap({
             <path
               key={i}
               d={r.d}
-              fill={fillFor(d?.level ?? 1, d?.stale)}
+              fill={fillFor(d?.level ?? 1, d?.stale, d?.muted)}
               stroke={isActive ? "#22d3ee" : "rgba(196,181,253,0.35)"}
               strokeWidth={isActive ? 1.6 : 0.7}
               className={cn("transition-[fill,stroke] duration-300", onSelect && "cursor-pointer")}
@@ -90,7 +92,7 @@ export function MuscleMap({
               onMouseLeave={() => setHover(null)}
               onClick={() => onSelect?.(r.muscle)}
             >
-              <title>{`${MUSCLE_LABEL[r.muscle]} · Lv. ${d?.level ?? 1}`}</title>
+              <title>{`${MUSCLE_LABEL[r.muscle]} · ${d?.display ?? `Nv. ${d?.level ?? 1}`}`}</title>
             </path>
           );
         })}
@@ -102,17 +104,17 @@ export function MuscleMap({
       <div className="grid grid-cols-2 gap-2">
         {(["front", "back"] as const).map((side) => (
           <div key={side} className="relative">
-            <svg viewBox="0 0 200 410" className="mx-auto h-auto w-full max-w-[220px]" role="img" aria-label={`${side} body muscle map`}>
+            <svg viewBox="0 0 200 410" className="mx-auto h-auto w-full max-w-[220px]" role="img" aria-label={`Mapa muscular ${side === "front" ? "frontal" : "posterior"}`}>
               <Silhouette />
               {renderRegions(side === "front" ? FRONT : BACK, side)}
             </svg>
-            {showLabels && <div className="mt-1 text-center font-mono text-[10px] uppercase tracking-[0.2em] text-dim">{side}</div>}
+            {showLabels && <div className="mt-1 text-center font-mono text-[10px] uppercase tracking-[0.2em] text-dim">{side === "front" ? "frente" : "espalda"}</div>}
           </div>
         ))}
       </div>
       {showLabels && (
         <div className="pointer-events-none absolute left-1/2 top-0 -translate-x-1/2 rounded-full border border-line-strong bg-void/80 px-3 py-1 font-mono text-[10px] uppercase tracking-wider text-muted backdrop-blur">
-          {active ? `${MUSCLE_LABEL[active]} · Lv. ${byMuscle.get(active)?.level ?? 1}` : "Tap a muscle"}
+          {active ? `${MUSCLE_LABEL[active]} · ${byMuscle.get(active)?.display ?? `Nv. ${byMuscle.get(active)?.level ?? 1}`}` : "Toca un músculo"}
         </div>
       )}
     </div>

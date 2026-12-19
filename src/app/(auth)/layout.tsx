@@ -8,7 +8,7 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
         <div className="mb-8 flex flex-col items-center text-center">
           <Logo />
           <div className="mt-3 font-display text-xl font-bold tracking-[0.35em]">HUNTER SYSTEM</div>
-          <div className="mt-1 font-mono text-[10px] uppercase tracking-[0.3em] text-violet-soft">Your evolution starts now</div>
+          <div className="mt-1 font-mono text-[10px] uppercase tracking-[0.3em] text-violet-soft">Tu evolución empieza ahora</div>
         </div>
         {children}
       </div>

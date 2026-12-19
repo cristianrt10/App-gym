@@ -10,7 +10,7 @@ export function AvatarUpload({ path, name }: { path: string | null; name: string
   const ref = useRef<HTMLInputElement>(null);
   const { run, pending } = useGameAction();
   return (
-    <button type="button" onClick={() => ref.current?.click()} className="group relative" aria-label="Change profile picture">
+    <button type="button" onClick={() => ref.current?.click()} className="group relative" aria-label="Cambiar foto de perfil">
       <Avatar path={path} name={name} size={96} className="rounded-2xl" />
       <span className="absolute inset-0 flex items-center justify-center rounded-2xl bg-black/60 opacity-0 transition group-hover:opacity-100">
         {pending ? <Loader2 className="animate-spin" /> : <Camera size={20} />}

@@ -18,8 +18,8 @@ export type CompleteResult = { events: GameEvent[]; xp: number; prs: number; war
 export function completeWorkoutSession(userId: string, sessionId: string, today: string, trainingDays: number[], perceivedEffort?: number, notes?: string, now: Date = new Date()): CompleteResult {
   const session = db.select().from(schema.workoutSessions)
     .where(and(eq(schema.workoutSessions.id, sessionId), eq(schema.workoutSessions.userId, userId))).get();
-  if (!session) throw new Error("Session not found.");
-  if (session.status !== "active") throw new Error("This workout is already finished.");
+  if (!session) throw new Error("Sesión no encontrada.");
+  if (session.status !== "active") throw new Error("Este entrenamiento ya ha terminado.");
 
   const sets = db.select().from(schema.setLogs)
     .where(and(eq(schema.setLogs.sessionId, sessionId), eq(schema.setLogs.completed, true))).all();
@@ -32,12 +32,12 @@ export function completeWorkoutSession(userId: string, sessionId: string, today:
 
   // Validate set data (server-side; client values are never trusted).
   const valid = sets.filter((s) => s.reps >= 1 && s.reps <= 300 && s.weightKg >= 0 && s.weightKg <= 600);
-  if (valid.length < sets.length) warnings.push("Some sets had implausible values and were ignored.");
+  if (valid.length < sets.length) warnings.push("Algunas series tenían valores inverosímiles y se han ignorado.");
 
   // Plausibility: discount sets logged faster than physically possible.
   const plausibleSets = Math.min(valid.length, Math.floor(durationSec / MIN_SECONDS_PER_SET));
   const ratio = valid.length ? plausibleSets / valid.length : 0;
-  if (ratio < 1 && valid.length) warnings.push("Sets were logged faster than they could be performed — XP was reduced.");
+  if (ratio < 1 && valid.length) warnings.push("Las series se registraron más rápido de lo que pueden realizarse: se ha reducido la XP.");
 
   // Daily cap on rewarded workouts.
   const rewardedToday = Number(
@@ -46,7 +46,7 @@ export function completeWorkoutSession(userId: string, sessionId: string, today:
       .get()?.c ?? 0,
   );
   const rewardEligible = rewardedToday < MAX_REWARDED_WORKOUTS_PER_DAY;
-  if (!rewardEligible) warnings.push("You've already been rewarded for two workouts today. Recovery matters — this session is logged without XP.");
+  if (!rewardEligible) warnings.push("Hoy ya has recibido recompensa por dos entrenamientos. La recuperación importa: esta sesión se registra sin XP.");
 
   // Volume and per-muscle set counting
   let totalVolume = 0;
@@ -96,9 +96,9 @@ export function completeWorkoutSession(userId: string, sessionId: string, today:
       db.insert(schema.personalRecords).values({ userId, exerciseId: exId, e1rm: score, weightKg: bestSet.weightKg, reps: bestSet.reps, sessionId, achievedAt: now }).run();
       db.update(schema.setLogs).set({ isPr: true }).where(eq(schema.setLogs.id, bestSet.id)).run();
       prCount++;
-      const detail = pe.bodyweight ? `${bestSet.reps} reps (prev ${prev.e1rm})` : `${bestSet.weightKg} kg × ${bestSet.reps} · est. 1RM ${score.toFixed(1)} kg (prev ${prev.e1rm.toFixed(1)})`;
+      const detail = pe.bodyweight ? `${bestSet.reps} reps (antes ${prev.e1rm})` : `${bestSet.weightKg} kg × ${bestSet.reps} · 1RM est. ${score.toFixed(1)} kg (antes ${prev.e1rm.toFixed(1)})`;
       prEvents.push({ type: "pr", exercise: ex.name, detail });
-      db.insert(schema.systemEvents).values({ userId, type: "pr", title: `Personal record: ${ex.name}`, body: detail, meta: { exerciseId: exId }, createdAt: now }).run();
+      db.insert(schema.systemEvents).values({ userId, type: "pr", title: `Récord personal: ${ex.name}`, body: detail, meta: { exerciseId: exId }, createdAt: now }).run();
     }
 
     // Progressive overload: more volume than the last completed session that included this exercise.
@@ -141,23 +141,23 @@ export function completeWorkoutSession(userId: string, sessionId: string, today:
     const strengthSets = Math.round(valid.filter((s) => exMap.get(s.exerciseId)?.category === "strength").length * ratio);
     const meaningful = plausibleSets >= 6 && durationSec >= 15 * 60;
     hunterXp = (meaningful ? 60 : 20) + 4 * Math.min(plausibleSets, 30) + prCount * 25 + overloadCount * 5;
-    grants.push({ target: "HUNTER", amount: hunterXp, source: "workout", sourceKey: `workout:${sessionId}`, description: `Workout complete: ${session.name}`, day: today, dailyCap: 450 });
-    grants.push({ target: "STR", amount: Math.min(strengthSets, 30) * 3 + overloadCount * 8 + prCount * 20, source: "workout", sourceKey: `workout:${sessionId}`, description: "Strength training", day: today, dailyCap: 200 });
+    grants.push({ target: "HUNTER", amount: hunterXp, source: "workout", sourceKey: `workout:${sessionId}`, description: `Entrenamiento completado: ${session.name}`, day: today, dailyCap: 450 });
+    grants.push({ target: "STR", amount: Math.min(strengthSets, 30) * 3 + overloadCount * 8 + prCount * 20, source: "workout", sourceKey: `workout:${sessionId}`, description: "Entrenamiento de fuerza", day: today, dailyCap: 200 });
     if (trainingDays.includes(weekday(today)) && meaningful) {
-      grants.push({ target: "DISC", amount: 15, source: "workout", sourceKey: `workout:${sessionId}`, description: "Scheduled workout completed", day: today, dailyCap: 15 });
+      grants.push({ target: "DISC", amount: 15, source: "workout", sourceKey: `workout:${sessionId}`, description: "Entrenamiento programado completado", day: today, dailyCap: 15 });
     }
     for (const [muscle, ms] of muscleSets) {
       const p = Math.min(ms.primary, MAX_SETS_PER_MUSCLE) * ratio;
       const s = Math.min(ms.secondary, MAX_SETS_PER_MUSCLE) * ratio;
       const amount = Math.round(p * 10 + s * 4);
-      if (amount > 0) grants.push({ target: `muscle:${muscle as MuscleKey}`, amount, source: "workout", sourceKey: `workout:${sessionId}`, description: "Muscle training", day: today, dailyCap: 160 });
+      if (amount > 0) grants.push({ target: `muscle:${muscle as MuscleKey}`, amount, source: "workout", sourceKey: `workout:${sessionId}`, description: "Entrenamiento muscular", day: today, dailyCap: 160 });
     }
     // PR muscle bonus
     for (const [exId] of perExercise) {
       const ex = exMap.get(exId)!;
       if (!prEvents.some((e) => e.type === "pr" && e.exercise === ex.name)) continue;
       for (const m of ex.primaryMuscles) {
-        grants.push({ target: `muscle:${m as MuscleKey}`, amount: 25, source: "pr", sourceKey: `pr:${sessionId}:${exId}:${m}`, description: `PR on ${ex.name}`, day: today });
+        grants.push({ target: `muscle:${m as MuscleKey}`, amount: 25, source: "pr", sourceKey: `pr:${sessionId}:${exId}:${m}`, description: `Récord en ${ex.name}`, day: today });
       }
     }
   }

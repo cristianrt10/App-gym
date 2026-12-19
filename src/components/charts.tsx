@@ -4,6 +4,7 @@ import {
   Area, AreaChart, Bar, BarChart, CartesianGrid, Cell, Line, LineChart, PolarAngleAxis, PolarGrid, PolarRadiusAxis, Radar, RadarChart,
   ResponsiveContainer, Tooltip, XAxis, YAxis,
 } from "recharts";
+import { ATTRIBUTE_META } from "@/lib/game/constants";
 
 const axis = { stroke: "#5b5b6b", fontSize: 11, fontFamily: "var(--font-jetbrains)", tickLine: false, axisLine: false } as const;
 
@@ -14,7 +15,7 @@ function Tip({ active, payload, label, unit }: { active?: boolean; payload?: { v
       <div className="mb-1 font-mono text-[10px] uppercase tracking-wider text-dim">{label}</div>
       {payload.map((p, i) => (
         <div key={i} className="font-display font-semibold" style={{ color: p.color }}>
-          {typeof p.value === "number" ? p.value.toLocaleString("en-US", { maximumFractionDigits: 1 }) : p.value} {unit}
+          {typeof p.value === "number" ? p.value.toLocaleString("es-ES", { maximumFractionDigits: 1 }) : p.value} {unit}
         </div>
       ))}
     </div>
@@ -85,11 +86,11 @@ export function AttributeRadar({ data, height = 260 }: { data: { key: string; le
   return (
     <div style={{ height }}>
       <ResponsiveContainer width="100%" height="100%">
-        <RadarChart data={data} outerRadius="72%">
+        <RadarChart data={data.map((d) => ({ ...d, key: ATTRIBUTE_META[d.key as keyof typeof ATTRIBUTE_META]?.short ?? d.key }))} outerRadius="72%">
           <PolarGrid stroke="rgba(167,139,250,0.15)" />
           <PolarAngleAxis dataKey="key" tick={{ fill: "#c4b5fd", fontSize: 12, fontFamily: "var(--font-chakra)", fontWeight: 600 }} />
           <Radar dataKey="level" stroke="#a78bfa" fill="#8b5cf6" fillOpacity={0.28} strokeWidth={2} isAnimationActive />
-          <Tooltip content={<Tip unit="Lv." />} />
+          <Tooltip content={<Tip unit="Nv." />} />
           <PolarRadiusAxis domain={[0, max]} tick={false} axisLine={false} />
         </RadarChart>
       </ResponsiveContainer>

@@ -2,9 +2,15 @@
  * Pure progression math — shared by server and client. No I/O here.
  */
 
-/** XP required to go from `level` to `level + 1` (hunter level). */
+/**
+ * XP required to go from `level` to `level + 1` (hunter level).
+ * Exponent tuned (1.25 → 1.15) so that, for a hunter training ~4 days a week and clearing most
+ * missions, the level requirement of each rank lands close to its workout requirement instead of
+ * becoming a multi-year grind at A rank and above. See `balance.test.ts`.
+ */
+export const HUNTER_CURVE_EXPONENT = 1.15;
 export function hunterXpToNext(level: number): number {
-  return Math.round(100 * Math.pow(level, 1.25));
+  return Math.round(100 * Math.pow(level, HUNTER_CURVE_EXPONENT));
 }
 
 /** XP required to go from `level` to `level + 1` (attributes and muscles). */
@@ -80,75 +86,75 @@ export type RankDef = {
 export const RANK_DEFS: RankDef[] = [
   {
     rank: "E",
-    title: "E-Rank Hunter",
+    title: "Cazador de rango E",
     label: "E",
     color: "#9ca3af",
     glow: "rgba(156,163,175,0.35)",
     requirement: { level: 1, workouts: 0, longestStreak: 0, minAttributeLevel: 1 },
-    reward: "SYSTEM activated",
+    reward: "SISTEMA activado",
   },
   {
     rank: "D",
-    title: "D-Rank Hunter",
+    title: "Cazador de rango D",
     label: "D",
     color: "#60a5fa",
     glow: "rgba(96,165,250,0.4)",
     requirement: { level: 8, workouts: 10, longestStreak: 5, minAttributeLevel: 2 },
-    reward: "Blue rank frame and weekly strength challenges",
+    reward: "Marco de rango azul y desafíos semanales de fuerza",
   },
   {
     rank: "C",
-    title: "C-Rank Hunter",
+    title: "Cazador de rango C",
     label: "C",
     color: "#34d399",
     glow: "rgba(52,211,153,0.4)",
     requirement: { level: 16, workouts: 30, longestStreak: 10, minAttributeLevel: 4 },
-    reward: "Emerald rank frame and special missions",
+    reward: "Marco de rango esmeralda y misiones especiales",
   },
   {
     rank: "B",
-    title: "B-Rank Hunter",
+    title: "Cazador de rango B",
     label: "B",
     color: "#a78bfa",
     glow: "rgba(167,139,250,0.45)",
     requirement: { level: 26, workouts: 70, longestStreak: 21, minAttributeLevel: 7 },
-    reward: "Violet rank frame and profile aura",
+    reward: "Marco de rango violeta y aura de perfil",
   },
   {
     rank: "A",
-    title: "A-Rank Hunter",
+    title: "Cazador de rango A",
     label: "A",
     color: "#f472b6",
     glow: "rgba(244,114,182,0.45)",
     requirement: { level: 38, workouts: 130, longestStreak: 30, minAttributeLevel: 10 },
-    reward: "Crimson rank frame and elite challenges",
+    reward: "Marco de rango carmesí y desafíos de élite",
   },
   {
     rank: "S",
-    title: "S-Rank Hunter",
+    title: "Cazador de rango S",
     label: "S",
     color: "#fbbf24",
     glow: "rgba(251,191,36,0.5)",
     requirement: { level: 52, workouts: 220, longestStreak: 45, minAttributeLevel: 14 },
-    reward: "Gold rank frame and animated badge",
+    reward: "Marco de rango dorado e insignia animada",
   },
   {
     rank: "SS",
-    title: "SS-Rank Hunter",
+    title: "Cazador de rango SS",
     label: "SS",
     color: "#f97316",
     glow: "rgba(249,115,22,0.55)",
     requirement: { level: 68, workouts: 340, longestStreak: 60, minAttributeLevel: 18 },
-    reward: "Inferno frame and legendary title",
+    reward: "Marco Infierno y título legendario",
   },
   {
     rank: "NATIONAL",
-    title: "National Level Hunter",
-    label: "NL",
+    title: "Cazador de nivel nacional",
+    label: "NAC",
     color: "#e0e7ff",
     glow: "rgba(129,140,248,0.7)",
     requirement: { level: 85, workouts: 500, longestStreak: 90, minAttributeLevel: 22 },
-    reward: "Monarch frame — the highest honour of the SYSTEM",
+    reward: "Marco de Monarca: el mayor honor del SISTEMA",
   },
 ];
 

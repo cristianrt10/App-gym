@@ -37,11 +37,11 @@ const routineItem = z.object({
   notes: z.string().max(300).nullable().optional(),
 });
 const routineInput = z.object({
-  name: z.string().trim().min(1, "Give the routine a name.").max(60),
+  name: z.string().trim().min(1, "Ponle un nombre a la rutina.").max(60),
   split: z.string().max(30),
   description: z.string().max(500).nullable(),
   scheduledDays: z.array(z.number().int().min(0).max(6)).max(7),
-  items: z.array(routineItem).min(1, "Add at least one exercise.").max(20),
+  items: z.array(routineItem).min(1, "Añade al menos un ejercicio.").max(20),
 });
 export type RoutineInput = z.infer<typeof routineInput>;
 
@@ -51,13 +51,13 @@ export async function saveRoutineAction(id: string | null, input: RoutineInput):
   if (!parsed.success) return { ok: false, error: parsed.error.issues[0].message };
   const d = parsed.data;
   for (const it of d.items) {
-    if (!canUseExercise(userId, it.exerciseId)) return { ok: false, error: "Unknown exercise in routine." };
+    if (!canUseExercise(userId, it.exerciseId)) return { ok: false, error: "Ejercicio desconocido en la rutina." };
     if (it.repsMax < it.repsMin) it.repsMax = it.repsMin;
   }
   let routineId = id;
   db.transaction(() => {
     if (routineId) {
-      if (!ownRoutine(userId, routineId)) throw new Error("Routine not found.");
+      if (!ownRoutine(userId, routineId)) throw new Error("Rutina no encontrada.");
       db.update(schema.routines).set({ name: d.name, split: d.split, description: d.description, scheduledDays: d.scheduledDays, updatedAt: new Date() }).where(eq(schema.routines.id, routineId)).run();
       db.delete(schema.routineExercises).where(eq(schema.routineExercises.routineId, routineId)).run();
     } else {
@@ -65,36 +65,36 @@ export async function saveRoutineAction(id: string | null, input: RoutineInput):
     }
     d.items.forEach((it, position) => db.insert(schema.routineExercises).values({ ...it, notes: it.notes ?? null, routineId: routineId!, position }).run());
   });
-  return { ok: true, events: [{ type: "info", title: "Routine saved", body: d.name }], data: routineId! };
+  return { ok: true, events: [{ type: "info", title: "Rutina guardada", body: d.name }], data: routineId! };
 }
 
 export async function deleteRoutineAction(id: string): Promise<ActionResult> {
   const userId = await requireUserId();
-  if (!ownRoutine(userId, id)) return { ok: false, error: "Routine not found." };
+  if (!ownRoutine(userId, id)) return { ok: false, error: "Rutina no encontrada." };
   db.delete(schema.routines).where(eq(schema.routines.id, id)).run();
-  return { ok: true, events: [{ type: "info", title: "Routine deleted", body: "" }] };
+  return { ok: true, events: [{ type: "info", title: "Rutina eliminada", body: "" }] };
 }
 
 export async function duplicateRoutineAction(id: string): Promise<ActionResult<string>> {
   const userId = await requireUserId();
   const r = ownRoutine(userId, id);
-  if (!r) return { ok: false, error: "Routine not found." };
+  if (!r) return { ok: false, error: "Rutina no encontrada." };
   const items = db.select().from(schema.routineExercises).where(eq(schema.routineExercises.routineId, id)).orderBy(asc(schema.routineExercises.position)).all();
   const copy = db.insert(schema.routines).values({ userId, name: `${r.name} (copy)`.slice(0, 60), split: r.split, description: r.description, source: "custom", scheduledDays: [] }).returning().get();
   for (const it of items) {
     const { id: _id, routineId: _r, ...rest } = it;
     db.insert(schema.routineExercises).values({ ...rest, routineId: copy.id }).run();
   }
-  return { ok: true, events: [{ type: "info", title: "Routine duplicated", body: copy.name }], data: copy.id };
+  return { ok: true, events: [{ type: "info", title: "Rutina duplicada", body: copy.name }], data: copy.id };
 }
 
 export async function createFromTemplateAction(key: string): Promise<ActionResult> {
   const user = await requireUser();
   try {
     const ids = createRoutinesFromSplit(user.id, key, user.profile.trainingDays.length ? user.profile.trainingDays : [1, 3, 5]);
-    return { ok: true, events: [{ type: "info", title: "Split added", body: `${ids.length} routines created and scheduled on your training days.` }] };
+    return { ok: true, events: [{ type: "info", title: "Plantilla añadida", body: `${ids.length} rutinas creadas y programadas en tus días de entrenamiento.` }] };
   } catch (e) {
-    return { ok: false, error: e instanceof Error ? e.message : "Could not create split." };
+    return { ok: false, error: e instanceof Error ? e.message : "No se pudo crear la plantilla." };
   }
 }
 
@@ -103,19 +103,19 @@ export async function createFromTemplateAction(key: string): Promise<ActionResul
 export async function startWorkoutAction(routineId: string | null): Promise<ActionResult<string>> {
   const user = await requireUser();
   const existing = getActiveSession(user.id);
-  if (existing) return { ok: true, events: [{ type: "info", title: "Resuming active workout", body: existing.name }], data: existing.id };
+  if (existing) return { ok: true, events: [{ type: "info", title: "Retomando entrenamiento activo", body: existing.name }], data: existing.id };
 
-  let name = "Freestyle workout";
-  let plan: { exerciseId: string; sets: number; repsMin: number; repsMax: number; weightKg: number | null; restSec: number }[] = [];
+  let name = "Entrenamiento libre";
+  let plan: { exerciseId: string; sets: number; repsMin: number; repsMax: number; weightKg: number | null; restSec: number; notes?: string | null }[] = [];
   if (routineId) {
     const r = ownRoutine(user.id, routineId);
-    if (!r) return { ok: false, error: "Routine not found." };
+    if (!r) return { ok: false, error: "Rutina no encontrada." };
     name = r.name;
     plan = db.select().from(schema.routineExercises).where(eq(schema.routineExercises.routineId, routineId)).orderBy(asc(schema.routineExercises.position)).all()
-      .map((i) => ({ exerciseId: i.exerciseId, sets: i.sets, repsMin: i.repsMin, repsMax: i.repsMax, weightKg: i.weightKg, restSec: i.restSec }));
+      .map((i) => ({ exerciseId: i.exerciseId, sets: i.sets, repsMin: i.repsMin, repsMax: i.repsMax, weightKg: i.weightKg, restSec: i.restSec, notes: i.notes }));
   }
   const s = db.insert(schema.workoutSessions).values({ userId: user.id, routineId, name, startedAt: new Date(), day: userToday(user.profile), plan }).returning().get();
-  return { ok: true, events: [{ type: "info", title: "Dungeon entered", body: `${name} — good luck, Hunter.` }], data: s.id };
+  return { ok: true, events: [{ type: "info", title: "Has entrado en la mazmorra", body: `${name}: suerte, cazador.` }], data: s.id };
 }
 
 const setInput = z.object({
@@ -130,12 +130,12 @@ const setInput = z.object({
 export async function logSetAction(input: z.infer<typeof setInput>): Promise<ActionResult> {
   const userId = await requireUserId();
   const parsed = setInput.safeParse(input);
-  if (!parsed.success) return { ok: false, error: "Invalid set values." };
+  if (!parsed.success) return { ok: false, error: "Valores de serie no válidos." };
   const d = parsed.data;
   const s = ownSession(userId, d.sessionId);
-  if (!s || s.status !== "active") return { ok: false, error: "This workout is no longer active." };
-  if (!s.plan.some((p) => p.exerciseId === d.exerciseId)) return { ok: false, error: "Exercise is not part of this workout." };
-  if (d.completed && d.reps < 1) return { ok: false, error: "Enter at least 1 rep to complete a set." };
+  if (!s || s.status !== "active") return { ok: false, error: "Este entrenamiento ya no está activo." };
+  if (!s.plan.some((p) => p.exerciseId === d.exerciseId)) return { ok: false, error: "El ejercicio no forma parte de este entrenamiento." };
+  if (d.completed && d.reps < 1) return { ok: false, error: "Introduce al menos 1 repetición para completar una serie." };
   db.insert(schema.setLogs)
     .values({ ...d, completedAt: d.completed ? new Date() : null })
     .onConflictDoUpdate({
@@ -149,14 +149,14 @@ export async function logSetAction(input: z.infer<typeof setInput>): Promise<Act
 export async function addExerciseToSessionAction(sessionId: string, exerciseId: string, replaceExerciseId?: string): Promise<ActionResult> {
   const userId = await requireUserId();
   const s = ownSession(userId, sessionId);
-  if (!s || s.status !== "active") return { ok: false, error: "Workout not active." };
-  if (!canUseExercise(userId, exerciseId)) return { ok: false, error: "Unknown exercise." };
-  if (s.plan.some((p) => p.exerciseId === exerciseId)) return { ok: false, error: "That exercise is already in this workout." };
+  if (!s || s.status !== "active") return { ok: false, error: "Entrenamiento no activo." };
+  if (!canUseExercise(userId, exerciseId)) return { ok: false, error: "Ejercicio desconocido." };
+  if (s.plan.some((p) => p.exerciseId === exerciseId)) return { ok: false, error: "Ese ejercicio ya está en este entrenamiento." };
   let plan = [...s.plan];
   if (replaceExerciseId) {
     const i = plan.findIndex((p) => p.exerciseId === replaceExerciseId);
-    if (i < 0) return { ok: false, error: "Exercise to replace not found." };
-    plan[i] = { ...plan[i], exerciseId, weightKg: null };
+    if (i < 0) return { ok: false, error: "No se encontró el ejercicio a sustituir." };
+    plan[i] = { ...plan[i], exerciseId, weightKg: null, notes: null };
     db.delete(schema.setLogs).where(and(eq(schema.setLogs.sessionId, sessionId), eq(schema.setLogs.exerciseId, replaceExerciseId))).run();
   } else {
     plan = [...plan, { exerciseId, sets: 3, repsMin: 8, repsMax: 12, weightKg: null, restSec: 90 }];
@@ -168,7 +168,7 @@ export async function addExerciseToSessionAction(sessionId: string, exerciseId: 
 export async function updatePlanSetsAction(sessionId: string, exerciseId: string, sets: number): Promise<ActionResult> {
   const userId = await requireUserId();
   const s = ownSession(userId, sessionId);
-  if (!s || s.status !== "active") return { ok: false, error: "Workout not active." };
+  if (!s || s.status !== "active") return { ok: false, error: "Entrenamiento no activo." };
   const n = Math.max(1, Math.min(10, Math.round(sets)));
   const plan = s.plan.map((p) => (p.exerciseId === exerciseId ? { ...p, sets: n } : p));
   db.update(schema.workoutSessions).set({ plan }).where(eq(schema.workoutSessions.id, sessionId)).run();
@@ -176,26 +176,61 @@ export async function updatePlanSetsAction(sessionId: string, exerciseId: string
   return { ok: true, events: [] };
 }
 
+export async function updatePlanRestAction(sessionId: string, exerciseId: string, restSec: number): Promise<ActionResult> {
+  const userId = await requireUserId();
+  const s = ownSession(userId, sessionId);
+  if (!s || s.status !== "active") return { ok: false, error: "Entrenamiento no activo." };
+  const r = Math.max(0, Math.min(600, Math.round(restSec / 5) * 5));
+  const plan = s.plan.map((p) => (p.exerciseId === exerciseId ? { ...p, restSec: r } : p));
+  db.update(schema.workoutSessions).set({ plan }).where(eq(schema.workoutSessions.id, sessionId)).run();
+  return { ok: true, events: [] };
+}
+
+export async function removeExerciseFromSessionAction(sessionId: string, exerciseId: string): Promise<ActionResult> {
+  const userId = await requireUserId();
+  const s = ownSession(userId, sessionId);
+  if (!s || s.status !== "active") return { ok: false, error: "Entrenamiento no activo." };
+  if (!s.plan.some((p) => p.exerciseId === exerciseId)) return { ok: false, error: "El ejercicio no forma parte de este entrenamiento." };
+  db.transaction(() => {
+    db.update(schema.workoutSessions).set({ plan: s.plan.filter((p) => p.exerciseId !== exerciseId) }).where(eq(schema.workoutSessions.id, sessionId)).run();
+    db.delete(schema.setLogs).where(and(eq(schema.setLogs.sessionId, sessionId), eq(schema.setLogs.exerciseId, exerciseId))).run();
+  });
+  return { ok: true, events: [{ type: "info", title: "Ejercicio eliminado", body: "Se han descartado sus series registradas." }] };
+}
+
+export async function moveSessionExerciseAction(sessionId: string, exerciseId: string, dir: -1 | 1): Promise<ActionResult> {
+  const userId = await requireUserId();
+  const s = ownSession(userId, sessionId);
+  if (!s || s.status !== "active") return { ok: false, error: "Entrenamiento no activo." };
+  const i = s.plan.findIndex((p) => p.exerciseId === exerciseId);
+  const j = i + (dir < 0 ? -1 : 1);
+  if (i < 0 || j < 0 || j >= s.plan.length) return { ok: true, events: [] };
+  const plan = [...s.plan];
+  [plan[i], plan[j]] = [plan[j], plan[i]];
+  db.update(schema.workoutSessions).set({ plan }).where(eq(schema.workoutSessions.id, sessionId)).run();
+  return { ok: true, events: [] };
+}
+
 export async function finishWorkoutAction(sessionId: string, perceivedEffort: number | null, notes: string | null): Promise<ActionResult<{ xp: number; warnings: string[] }>> {
   const user = await requireUser();
   const s = ownSession(user.id, sessionId);
-  if (!s) return { ok: false, error: "Workout not found." };
+  if (!s) return { ok: false, error: "Entrenamiento no encontrado." };
   const rpe = perceivedEffort != null ? Math.max(1, Math.min(10, Math.round(perceivedEffort))) : undefined;
   try {
     const res = completeWorkoutSession(user.id, sessionId, userToday(user.profile), user.profile.trainingDays, rpe, notes?.slice(0, 500) ?? undefined);
-    const warnEvents = res.warnings.map((w) => ({ type: "info" as const, title: "System notice", body: w }));
+    const warnEvents = res.warnings.map((w) => ({ type: "info" as const, title: "Aviso del SISTEMA", body: w }));
     return { ok: true, events: [...res.events, ...warnEvents], data: { xp: res.xp, warnings: res.warnings } };
   } catch (e) {
-    return { ok: false, error: e instanceof Error ? e.message : "Could not finish workout." };
+    return { ok: false, error: e instanceof Error ? e.message : "No se pudo terminar el entrenamiento." };
   }
 }
 
 export async function abandonWorkoutAction(sessionId: string): Promise<ActionResult> {
   const userId = await requireUserId();
   const s = ownSession(userId, sessionId);
-  if (!s || s.status !== "active") return { ok: false, error: "Workout not active." };
+  if (!s || s.status !== "active") return { ok: false, error: "Entrenamiento no activo." };
   db.update(schema.workoutSessions).set({ status: "abandoned", completedAt: new Date() }).where(eq(schema.workoutSessions.id, sessionId)).run();
-  return { ok: true, events: [{ type: "info", title: "Workout discarded", body: "No XP was recorded." }] };
+  return { ok: true, events: [{ type: "info", title: "Entrenamiento descartado", body: "No se ha registrado XP." }] };
 }
 
 /* ───────────── Exercises ───────────── */
@@ -227,26 +262,26 @@ export async function createExerciseAction(input: z.infer<typeof customExercise>
   const parsed = customExercise.safeParse(input);
   if (!parsed.success) return { ok: false, error: parsed.error.issues[0].message };
   const d = parsed.data;
-  if (d.category === "strength" && d.primary.length === 0) return { ok: false, error: "Pick at least one primary muscle." };
+  if (d.category === "strength" && d.primary.length === 0) return { ok: false, error: "Elige al menos un músculo principal." };
   const videoUrl = validVideoUrl(d.videoUrl);
-  if (videoUrl === undefined) return { ok: false, error: "Video link must be a valid https:// URL." };
+  if (videoUrl === undefined) return { ok: false, error: "El enlace del vídeo debe ser una URL https:// válida." };
   const slug = `custom-${crypto.randomUUID().slice(0, 8)}`;
   const ex = db.insert(schema.exercises).values({
     slug, name: d.name, category: d.category, primaryMuscles: d.primary, secondaryMuscles: d.secondary, equipment: d.equipment, difficulty: d.difficulty,
     instructions: d.instructions.split("\n").map((s) => s.trim()).filter(Boolean), mistakes: [], alternatives: [], videoUrl, ownerId: userId,
     isBodyweight: d.equipment === "bodyweight",
   }).returning().get();
-  return { ok: true, events: [{ type: "info", title: "Exercise created", body: d.name }], data: ex.slug };
+  return { ok: true, events: [{ type: "info", title: "Ejercicio creado", body: d.name }], data: ex.slug };
 }
 
 export async function setExerciseVideoAction(exerciseId: string, url: string | null): Promise<ActionResult> {
   const userId = await requireUserId();
-  if (!canUseExercise(userId, exerciseId)) return { ok: false, error: "Unknown exercise." };
+  if (!canUseExercise(userId, exerciseId)) return { ok: false, error: "Ejercicio desconocido." };
   const videoUrl = validVideoUrl(url?.trim() || null);
-  if (videoUrl === undefined) return { ok: false, error: "Video link must be a valid https:// URL." };
+  if (videoUrl === undefined) return { ok: false, error: "El enlace del vídeo debe ser una URL https:// válida." };
   if (!videoUrl) db.delete(schema.exerciseMedia).where(and(eq(schema.exerciseMedia.userId, userId), eq(schema.exerciseMedia.exerciseId, exerciseId))).run();
   else db.insert(schema.exerciseMedia).values({ userId, exerciseId, videoUrl }).onConflictDoUpdate({ target: [schema.exerciseMedia.userId, schema.exerciseMedia.exerciseId], set: { videoUrl } }).run();
-  return { ok: true, events: [{ type: "info", title: videoUrl ? "Video linked" : "Video removed", body: "" }] };
+  return { ok: true, events: [{ type: "info", title: videoUrl ? "Vídeo enlazado" : "Vídeo eliminado", body: "" }] };
 }
 
 /* ───────────── Cardio / mobility / steps ───────────── */
@@ -264,21 +299,21 @@ export async function logActivityAction(input: z.infer<typeof activityInput>): P
   const parsed = activityInput.safeParse(input);
   if (!parsed.success) return { ok: false, error: parsed.error.issues[0].message };
   const d = parsed.data;
-  if (d.type !== "steps" && d.durationMin < 1) return { ok: false, error: "Enter a duration." };
-  if (d.type === "steps" && !d.steps) return { ok: false, error: "Enter your step count." };
+  if (d.type !== "steps" && d.durationMin < 1) return { ok: false, error: "Introduce una duración." };
+  if (d.type === "steps" && !d.steps) return { ok: false, error: "Introduce tus pasos." };
   const day = userToday(user.profile);
   const log = db.insert(schema.activityLogs).values({ userId: user.id, ...d, durationMin: d.type === "steps" ? 0 : d.durationMin, day }).returning().get();
   const stepsToday = d.type === "steps"
     ? db.select({ s: schema.activityLogs.steps }).from(schema.activityLogs).where(and(eq(schema.activityLogs.userId, user.id), eq(schema.activityLogs.type, "steps"), eq(schema.activityLogs.day, day))).all().reduce((a, r) => a + (r.s ?? 0), 0)
     : 0;
   const events = applyGrants(user.id, grantsForActivity(log, user.profile, stepsToday), day);
-  return { ok: true, events: events.length ? events : [{ type: "info", title: "Activity logged", body: "Daily XP cap for this activity already reached." }] };
+  return { ok: true, events: events.length ? events : [{ type: "info", title: "Actividad registrada", body: "Ya has alcanzado el límite diario de XP para esta actividad." }] };
 }
 
 export async function deleteActivityAction(id: string): Promise<ActionResult> {
   const user = await requireUser();
   const log = db.select().from(schema.activityLogs).where(and(eq(schema.activityLogs.id, id), eq(schema.activityLogs.userId, user.id))).get();
-  if (!log) return { ok: false, error: "Not found." };
+  if (!log) return { ok: false, error: "No encontrado." };
   db.delete(schema.activityLogs).where(eq(schema.activityLogs.id, id)).run();
   const events = revokeActivity(user.id, id, userToday(user.profile));
   return { ok: true, events };

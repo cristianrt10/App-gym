@@ -7,8 +7,8 @@ import { useGameAction } from "@/components/system/notifications";
 import { Button, inputCls } from "@/components/ui";
 
 const FIELDS = [
-  ["weightKg", "Weight (kg)"], ["bodyFatPct", "Body fat %"], ["waistCm", "Waist (cm)"], ["chestCm", "Chest (cm)"],
-  ["armCm", "Arm (cm)"], ["thighCm", "Thigh (cm)"], ["hipsCm", "Hips (cm)"],
+  ["weightKg", "Peso (kg)"], ["bodyFatPct", "Grasa corporal %"], ["waistCm", "Cintura (cm)"], ["chestCm", "Pecho (cm)"],
+  ["armCm", "Brazo (cm)"], ["thighCm", "Muslo (cm)"], ["hipsCm", "Cadera (cm)"],
 ] as const;
 type K = (typeof FIELDS)[number][0];
 
@@ -37,5 +37,5 @@ export function MeasurementForm() {
 
 export function MeasurementRowDelete({ id }: { id: string }) {
   const { run, pending } = useGameAction();
-  return <button disabled={pending} onClick={() => run(() => deleteMeasurementAction(id))} className="p-1 text-dim hover:text-danger" aria-label="Delete entry"><Trash2 size={13} /></button>;
+  return <button disabled={pending} onClick={() => run(() => deleteMeasurementAction(id))} className="p-1 text-dim hover:text-danger" aria-label="Borrar registro"><Trash2 size={13} /></button>;
 }

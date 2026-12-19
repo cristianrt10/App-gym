@@ -11,7 +11,7 @@
     "db:seed": "tsx --conditions=react-server scripts/seed.ts",
     "db:demo": "tsx --conditions=react-server scripts/seed-demo.ts",
     "setup": "npm run db:seed && npm run db:demo",
-    "test": "tsx --conditions=react-server --test src/lib/game/*.test.ts src/lib/utils/*.test.ts"
+    "test": "tsx --conditions=react-server --test src/lib/game/*.test.ts src/lib/utils/*.test.ts src/lib/nutrition/*.test.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.23.0",

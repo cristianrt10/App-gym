@@ -52,7 +52,7 @@ export function lastNDays(key: string, n: number): string[] {
 }
 
 export function formatDay(key: string, opts: Intl.DateTimeFormatOptions = { month: "short", day: "numeric" }): string {
-  return parseDay(key).toLocaleDateString("en-US", { timeZone: "UTC", ...opts });
+  return parseDay(key).toLocaleDateString("es-ES", { timeZone: "UTC", ...opts });
 }
 
 export function formatDuration(sec: number): string {

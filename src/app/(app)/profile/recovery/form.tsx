@@ -23,18 +23,18 @@ export function RecoveryForm({ initial, sleepTarget }: { initial: V | null; slee
       e.preventDefault();
       run(() => saveRecoveryAction({ sleepHours: sleep ? Number(sleep) : null, energy, soreness, recovery, isRestDay: rest, notes: notes || null }));
     }}>
-      <Field label={`Sleep last night (hours) · target ${sleepTarget} h`}>
+      <Field label={`Sueño de anoche (horas) · objetivo ${sleepTarget} h`}>
         <input className={inputCls} inputMode="decimal" value={sleep} onChange={(e) => setSleep(e.target.value.replace(/[^\d.]/g, ""))} placeholder="7.5" />
       </Field>
-      <Scale label="Energy" value={energy} onChange={setEnergy} low="Drained" high="Energized" />
-      <Scale label="Muscle soreness" value={soreness} onChange={setSoreness} low="None" high="Very sore" />
-      <Scale label="Perceived recovery" value={recovery} onChange={setRecovery} low="Poor" high="Fully recovered" />
+      <Scale label="Energía" value={energy} onChange={setEnergy} low="Agotado" high="Con energía" />
+      <Scale label="Agujetas" value={soreness} onChange={setSoreness} low="Ninguna" high="Muy fuertes" />
+      <Scale label="Recuperación percibida" value={recovery} onChange={setRecovery} low="Mala" high="Totalmente recuperado" />
       <label className="flex cursor-pointer items-center justify-between rounded-xl border border-line-strong px-4 py-3">
-        <div><div className="text-sm font-medium">Planned rest day</div><div className="text-xs text-muted">Rest days count toward your streak and grant VIT.</div></div>
+        <div><div className="text-sm font-medium">Día de descanso planificado</div><div className="text-xs text-muted">Los días de descanso cuentan para tu racha y dan VIT.</div></div>
         <input type="checkbox" checked={rest} onChange={(e) => setRest(e.target.checked)} className="h-5 w-5 accent-violet-500" />
       </label>
       <Field label="Notes (optional)"><input className={inputCls} value={notes} onChange={(e) => setNotes(e.target.value)} maxLength={500} /></Field>
-      <Button type="submit" className="w-full" disabled={pending}>{pending && <Loader2 size={14} className="animate-spin" />} {initial ? "Update check-in" : "Submit check-in"}</Button>
+      <Button type="submit" className="w-full" disabled={pending}>{pending && <Loader2 size={14} className="animate-spin" />} {initial ? "Actualizar chequeo" : "Enviar chequeo"}</Button>
     </form>
   );
 }

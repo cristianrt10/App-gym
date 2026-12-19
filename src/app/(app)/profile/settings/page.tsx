@@ -4,7 +4,7 @@ import { PageHeader, Panel, SectionTitle } from "@/components/ui";
 import { SettingsForm } from "./form";
 import { logoutAction } from "@/app/actions/auth";
 
-export const metadata = { title: "Settings" };
+export const metadata = { title: "Ajustes" };
 
 export default async function SettingsPage() {
   const user = await requireUser();
@@ -12,7 +12,7 @@ export default async function SettingsPage() {
   const ai = isAIConfigured();
   return (
     <div className="space-y-6">
-      <PageHeader kicker="Profile" title="Settings" subtitle="Update your hunter identity, goals, schedule and nutrition targets." />
+      <PageHeader kicker="Perfil" title="Ajustes" subtitle="Actualiza tu identidad de cazador, objetivos, horario y metas de nutrición." />
       <div className="grid gap-6 lg:grid-cols-3">
         <div className="lg:col-span-2">
           <SettingsForm initial={{
@@ -24,17 +24,17 @@ export default async function SettingsPage() {
         </div>
         <div className="space-y-6">
           <Panel>
-            <SectionTitle kicker="Integrations" title="SYSTEM AI" />
+            <SectionTitle kicker="Integraciones" title="SYSTEM AI" />
             <div className="flex items-center gap-2 text-sm">
               <span className={`h-2 w-2 rounded-full ${ai ? "bg-success shadow-[0_0_8px_#34d399]" : "bg-dim"}`} /> {ai ? `Online · ${AI_MODEL}` : "Offline"}
             </div>
             <p className="mt-2 text-xs leading-relaxed text-muted">
-              AI features (trainer chat, plan generation, workout adaptation and meal analysis) use the Anthropic Claude API. Set <code className="text-violet-soft">ANTHROPIC_API_KEY</code> in the server&apos;s <code>.env</code> file and restart. Nothing is simulated when it&apos;s missing.
+              Las funciones de IA (chat con el entrenador, generación de planes, adaptación de entrenos y análisis de comidas) usan la API de Claude de Anthropic. Define <code className="text-violet-soft">ANTHROPIC_API_KEY</code> en el archivo <code>.env</code> del servidor y reinicia. Si falta, no se simula nada.
             </p>
           </Panel>
           <Panel>
-            <SectionTitle kicker="Account" title={user.email} />
-            <form action={logoutAction}><button className="text-sm text-danger hover:underline">Sign out</button></form>
+            <SectionTitle kicker="Cuenta" title={user.email} />
+            <form action={logoutAction}><button className="text-sm text-danger hover:underline">Cerrar sesión</button></form>
           </Panel>
         </div>
       </div>

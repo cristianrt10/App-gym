@@ -3,9 +3,10 @@ import type { MetadataRoute } from "next";
 export default function manifest(): MetadataRoute.Manifest {
   return {
     id: "/",
+    lang: "es",
     name: "Hunter System",
     short_name: "Hunter",
-    description: "Fitness RPG: train, recover and level up.",
+    description: "RPG de fitness: entrena, recupérate y sube de nivel.",
     start_url: "/home",
     scope: "/",
     display: "standalone",
@@ -19,9 +20,9 @@ export default function manifest(): MetadataRoute.Manifest {
       { src: "/icons/maskable-512.png", sizes: "512x512", type: "image/png", purpose: "maskable" },
     ],
     shortcuts: [
-      { name: "Training", url: "/training", icons: [{ src: "/icons/icon-192.png", sizes: "192x192" }] },
-      { name: "Nutrition", url: "/nutrition", icons: [{ src: "/icons/icon-192.png", sizes: "192x192" }] },
-      { name: "Missions", url: "/missions", icons: [{ src: "/icons/icon-192.png", sizes: "192x192" }] },
+      { name: "Entrenamiento", url: "/training", icons: [{ src: "/icons/icon-192.png", sizes: "192x192" }] },
+      { name: "Nutrición", url: "/nutrition", icons: [{ src: "/icons/icon-192.png", sizes: "192x192" }] },
+      { name: "Misiones", url: "/missions", icons: [{ src: "/icons/icon-192.png", sizes: "192x192" }] },
     ],
   };
 }

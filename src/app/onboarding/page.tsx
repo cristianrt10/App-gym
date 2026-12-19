@@ -3,7 +3,7 @@ import { requireUser } from "@/lib/auth/session";
 import { isAIConfigured } from "@/lib/ai/client";
 import { Wizard } from "./wizard";
 
-export const metadata = { title: "Activate your System" };
+export const metadata = { title: "Activa tu Sistema" };
 
 export default async function OnboardingPage() {
   const user = await requireUser({ allowUnonboarded: true });

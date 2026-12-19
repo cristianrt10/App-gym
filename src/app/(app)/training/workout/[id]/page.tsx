@@ -6,7 +6,7 @@ import { visibleExercises } from "@/lib/training";
 import { toLite } from "@/lib/exercise-lite";
 import { ActiveWorkout } from "./active-workout";
 
-export const metadata = { title: "Active workout" };
+export const metadata = { title: "Entrenamiento activo" };
 
 export default async function WorkoutPage({ params }: { params: Promise<{ id: string }> }) {
   const user = await requireUser();
@@ -33,6 +33,14 @@ export default async function WorkoutPage({ params }: { params: Promise<{ id: st
     }
   }
 
+  // Best recorded result per exercise, used for live "PR pace" feedback (the PR itself is validated on finish).
+  const best: Record<string, { e1rm: number; weightKg: number; reps: number }> = {};
+  if (exIds.length) {
+    for (const pr of db.select().from(schema.personalRecords).where(and(eq(schema.personalRecords.userId, user.id), inArray(schema.personalRecords.exerciseId, exIds))).all()) {
+      if (!best[pr.exerciseId] || pr.e1rm > best[pr.exerciseId].e1rm) best[pr.exerciseId] = { e1rm: pr.e1rm, weightKg: pr.weightKg, reps: pr.reps };
+    }
+  }
+
   const all = visibleExercises(user.id);
   return (
     <ActiveWorkout
@@ -40,6 +48,7 @@ export default async function WorkoutPage({ params }: { params: Promise<{ id: st
       exercises={exRows.map((e) => ({ ...toLite(e), instructions: e.instructions, alternatives: e.alternatives, videoUrl: e.videoUrl, userVideoUrl: media.find((m) => m.exerciseId === e.id)?.videoUrl ?? null }))}
       logs={logs.map((l) => ({ exerciseId: l.exerciseId, setIndex: l.setIndex, reps: l.reps, weightKg: l.weightKg, completed: l.completed }))}
       previous={previous}
+      best={best}
       library={all.map(toLite)}
     />
   );

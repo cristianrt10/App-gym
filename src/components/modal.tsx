@@ -28,7 +28,7 @@ export function Modal({ open, onClose, title, children, wide }: { open: boolean;
           >
             <div className="flex items-center justify-between border-b border-line px-5 py-4">
               <div className="font-display text-lg font-semibold">{title}</div>
-              <button onClick={onClose} className="rounded-lg p-1.5 text-dim hover:bg-white/5 hover:text-fg" aria-label="Close"><X size={18} /></button>
+              <button onClick={onClose} className="rounded-lg p-1.5 text-dim hover:bg-white/5 hover:text-fg" aria-label="Cerrar"><X size={18} /></button>
             </div>
             <div className="overflow-y-auto px-5 py-4">{children}</div>
           </motion.div>

@@ -13,48 +13,48 @@ export function AuthForm({ mode, demoAvailable }: { mode: "login" | "register"; 
 
   return (
     <div className="panel-glow brackets relative p-6 sm:p-8 animate-fade-up">
-      <div className="label-mono text-violet-soft">◆ {mode === "login" ? "System access" : "Player registration"}</div>
+      <div className="label-mono text-violet-soft">◆ {mode === "login" ? "Acceso al sistema" : "Registro de jugador"}</div>
       <h1 className="mt-2 font-display text-2xl font-bold uppercase tracking-wide">
-        {mode === "login" ? "Welcome back, Hunter" : "Awaken your System"}
+        {mode === "login" ? "Bienvenido de nuevo, cazador" : "Despierta tu Sistema"}
       </h1>
       <p className="mt-1 text-sm text-muted">
-        {mode === "login" ? "Sign in to continue your evolution." : "Create your hunter profile. Your real workouts become XP."}
+        {mode === "login" ? "Inicia sesión para continuar tu evolución." : "Crea tu perfil de cazador. Tus entrenamientos reales se convierten en XP."}
       </p>
 
       <form action={action} className="mt-6 space-y-4">
         <input type="hidden" name="timezone" value={tz} />
         {mode === "register" && (
-          <Field label="Hunter name">
-            <input name="hunterName" required minLength={2} maxLength={24} className={inputCls} placeholder="e.g. Shadow Monarch" autoComplete="nickname" />
+          <Field label="Nombre de cazador">
+            <input name="hunterName" required minLength={2} maxLength={24} className={inputCls} placeholder="p. ej. Monarca de las Sombras" autoComplete="nickname" />
           </Field>
         )}
         <Field label="Email">
-          <input name="email" type="email" required className={inputCls} placeholder="you@example.com" autoComplete="email" />
+          <input name="email" type="email" required className={inputCls} placeholder="tu@ejemplo.com" autoComplete="email" />
         </Field>
-        <Field label="Password" hint={mode === "register" ? "At least 8 characters." : undefined}>
+        <Field label="Contraseña" hint={mode === "register" ? "Al menos 8 caracteres." : undefined}>
           <input name="password" type="password" required minLength={8} className={inputCls} autoComplete={mode === "login" ? "current-password" : "new-password"} />
         </Field>
         {state?.error && <Notice tone="danger">{state.error}</Notice>}
         <Button type="submit" size="lg" className="w-full" disabled={pending}>
           {pending && <Loader2 size={16} className="animate-spin" />}
-          {mode === "login" ? "Enter the System" : "Awaken"}
+          {mode === "login" ? "Entrar en el Sistema" : "Despertar"}
         </Button>
       </form>
 
       {demoAvailable && (
         <form action={demoLoginAction} className="mt-3">
           <Button type="submit" variant="secondary" className="w-full">
-            Explore the demo hunter
+            Explorar el cazador de demo
           </Button>
-          <p className="mt-2 text-center text-[11px] text-dim">Pre-filled sample data, clearly marked as demo. Shared by everyone using it.</p>
+          <p className="mt-2 text-center text-[11px] text-dim">Datos de ejemplo precargados y marcados claramente como demo. Lo comparte todo el que lo usa.</p>
         </form>
       )}
 
       <div className="mt-6 text-center text-sm text-muted">
         {mode === "login" ? (
-          <>New hunter? <Link href="/register" className="text-violet-soft hover:underline">Create an account</Link></>
+          <>¿Cazador nuevo? <Link href="/register" className="text-violet-soft hover:underline">Crea una cuenta</Link></>
         ) : (
-          <>Already awakened? <Link href="/login" className="text-violet-soft hover:underline">Sign in</Link></>
+          <>¿Ya has despertado? <Link href="/login" className="text-violet-soft hover:underline">Inicia sesión</Link></>
         )}
       </div>
     </div>

@@ -7,14 +7,14 @@ import { getAttributes, getHunter, getMuscles, getRecentEvents } from "@/lib/que
 import { collectStats } from "@/lib/game/stats";
 import { ACHIEVEMENTS, TIER_COLOR } from "@/lib/game/achievements";
 import { RANK_DEFS, meetsRequirement } from "@/lib/game/levels";
-import { ATTRIBUTE_META, GOALS, MUSCLE_LABEL, type Goal } from "@/lib/game/constants";
+import { ATTRIBUTE_META, EXPERIENCE, GOALS, MUSCLE_LABEL, type Goal } from "@/lib/game/constants";
 import { Panel, ProgressBar, SectionTitle, Stat, Pill } from "@/components/ui";
 import { RankBadge } from "@/components/game/rank-badge";
 import { AvatarUpload } from "@/components/game/avatar-upload";
 import { AttributeRadar } from "@/components/charts";
 import { fmt } from "@/lib/utils/cn";
 
-export const metadata = { title: "Hunter profile" };
+export const metadata = { title: "Perfil de cazador" };
 
 export default async function ProfilePage() {
   const user = await requireUser();
@@ -30,12 +30,12 @@ export default async function ProfilePage() {
   const inputs = { level: hunter.level.level, workouts: stats.workouts, longestStreak: stats.longestStreak, minAttributeLevel: stats.minAttributeLevel };
 
   const links = [
-    { href: "/profile/attributes", label: "Attributes", icon: Zap, sub: "STR · VIT · END · AGI · DISC" },
-    { href: "/profile/muscles", label: "Muscle progression", icon: Swords, sub: "Anatomical map & stats" },
-    { href: "/profile/achievements", label: "Trophy room", icon: Trophy, sub: `${unlocked.length}/${ACHIEVEMENTS.length} unlocked` },
-    { href: "/profile/body", label: "Body transformation", icon: Ruler, sub: "Weight, measurements, photos" },
-    { href: "/profile/recovery", label: "Recovery", icon: HeartPulse, sub: "Sleep, energy, soreness" },
-    { href: "/profile/settings", label: "Settings", icon: Settings, sub: "Profile, goals & targets" },
+    { href: "/profile/attributes", label: "Atributos", icon: Zap, sub: "FUE · VIT · RES · AGI · DIS" },
+    { href: "/profile/muscles", label: "Progresión muscular", icon: Swords, sub: "Mapa anatómico y estadísticas" },
+    { href: "/profile/achievements", label: "Sala de trofeos", icon: Trophy, sub: `${unlocked.length}/${ACHIEVEMENTS.length} desbloqueados` },
+    { href: "/profile/body", label: "Transformación corporal", icon: Ruler, sub: "Peso, medidas, fotos" },
+    { href: "/profile/recovery", label: "Recuperación", icon: HeartPulse, sub: "Sueño, energía, agujetas" },
+    { href: "/profile/settings", label: "Ajustes", icon: Settings, sub: "Perfil, objetivos y metas" },
   ];
 
   return (
@@ -50,12 +50,12 @@ export default async function ProfilePage() {
             <h1 className="mt-1 truncate font-display text-3xl font-bold uppercase tracking-wide sm:text-4xl">{p.hunterName}</h1>
             <div className="mt-2 flex flex-wrap gap-1.5">
               {p.goal && <Pill color="#a78bfa">{GOALS[p.goal as Goal]}</Pill>}
-              {p.experience && <Pill>{p.experience}</Pill>}
-              <Pill>{p.trainingDays.length} days / week</Pill>
+              {p.experience && <Pill>{EXPERIENCE[p.experience as keyof typeof EXPERIENCE] ?? p.experience}</Pill>}
+              <Pill>{p.trainingDays.length} días / semana</Pill>
               {user.isDemo && <Pill color="#22d3ee">Demo</Pill>}
             </div>
             <div className="mt-4 flex items-center gap-3">
-              <div className="font-display text-sm text-muted">LV. <span className="text-2xl font-bold text-fg">{hunter.level.level}</span></div>
+              <div className="font-display text-sm text-muted">NV. <span className="text-2xl font-bold text-fg">{hunter.level.level}</span></div>
               <ProgressBar value={hunter.level.progress} className="max-w-xs" />
               <span className="font-mono text-[11px] text-muted">{fmt(hunter.stats.totalXp)} XP</span>
             </div>
@@ -67,19 +67,19 @@ export default async function ProfilePage() {
       <div className="grid gap-6 lg:grid-cols-3">
         <div className="space-y-6 lg:col-span-2">
           <Panel className="grid grid-cols-2 gap-5 sm:grid-cols-4">
-            <Stat label="Workouts" value={stats.workouts} />
-            <Stat label="Volume" value={`${fmt(stats.totalVolume / 1000, 1)} t`} />
-            <Stat label="PRs" value={stats.prs} />
-            <Stat label="Best streak" value={<span className="flex items-center gap-1"><Flame size={18} className="text-orange-400" />{stats.longestStreak}d</span>} />
+            <Stat label="Entrenos" value={stats.workouts} />
+            <Stat label="Volumen" value={`${fmt(stats.totalVolume / 1000, 1)} t`} />
+            <Stat label="Récords" value={stats.prs} />
+            <Stat label="Mejor racha" value={<span className="flex items-center gap-1"><Flame size={18} className="text-orange-400" />{stats.longestStreak}d</span>} />
             <Stat label="Cardio" value={`${fmt(stats.cardioMinutes)} min`} />
-            <Stat label="Mobility" value={`${fmt(stats.mobilityMinutes)} min`} />
-            <Stat label="Missions" value={stats.missionsClaimed} />
-            <Stat label="Weight" value={weights.length ? `${weights.at(-1)!.weightKg} kg` : "—"} sub={weights.length > 1 ? `${(weights.at(-1)!.weightKg! - weights[0].weightKg!).toFixed(1)} kg since start` : undefined} />
+            <Stat label="Movilidad" value={`${fmt(stats.mobilityMinutes)} min`} />
+            <Stat label="Misiones" value={stats.missionsClaimed} />
+            <Stat label="Peso" value={weights.length ? `${weights.at(-1)!.weightKg} kg` : "—"} sub={weights.length > 1 ? `${(weights.at(-1)!.weightKg! - weights[0].weightKg!).toFixed(1)} kg desde el inicio` : undefined} />
           </Panel>
 
           {/* Rank progression */}
           <Panel>
-            <SectionTitle kicker="Hunter association" title="Rank progression" />
+            <SectionTitle kicker="Asociación de cazadores" title="Progresión de rango" />
             <div className="mb-5 flex items-center gap-2 overflow-x-auto pb-2 scrollbar-none">
               {RANK_DEFS.map((r) => {
                 const achieved = meetsRequirement(inputs, r.requirement) || RANK_DEFS.findIndex((x) => x.rank === hunter.stats.rank) >= RANK_DEFS.indexOf(r);
@@ -93,27 +93,27 @@ export default async function ProfilePage() {
             </div>
             {next ? (
               <div>
-                <div className="mb-3 text-sm text-muted">Requirements for <span className="font-semibold" style={{ color: next.color }}>{next.title}</span> — reward: {next.reward}</div>
+                <div className="mb-3 text-sm text-muted">Requisitos para <span className="font-semibold" style={{ color: next.color }}>{next.title}</span> — recompensa: {next.reward}</div>
                 <div className="grid gap-3 sm:grid-cols-2">
-                  <Req label="Hunter level" cur={inputs.level} target={next.requirement.level} />
-                  <Req label="Workouts completed" cur={inputs.workouts} target={next.requirement.workouts} />
-                  <Req label="Longest streak (days)" cur={inputs.longestStreak} target={next.requirement.longestStreak} />
-                  <Req label="Lowest attribute level" cur={inputs.minAttributeLevel} target={next.requirement.minAttributeLevel} />
+                  <Req label="Nivel de cazador" cur={inputs.level} target={next.requirement.level} />
+                  <Req label="Entrenamientos completados" cur={inputs.workouts} target={next.requirement.workouts} />
+                  <Req label="Racha más larga (días)" cur={inputs.longestStreak} target={next.requirement.longestStreak} />
+                  <Req label="Nivel del atributo más bajo" cur={inputs.minAttributeLevel} target={next.requirement.minAttributeLevel} />
                 </div>
               </div>
-            ) : <p className="text-sm text-muted">You have reached the highest rank. The SYSTEM salutes you.</p>}
+            ) : <p className="text-sm text-muted">Has alcanzado el rango más alto. El SISTEMA te saluda.</p>}
           </Panel>
 
           {/* Progression history */}
           <Panel>
-            <SectionTitle kicker="Chronicle" title="Progression history" />
-            {events.length === 0 ? <p className="text-sm text-muted">Your level-ups, achievements and records will be chronicled here.</p> : (
+            <SectionTitle kicker="Crónica" title="Historial de progresión" />
+            {events.length === 0 ? <p className="text-sm text-muted">Aquí quedarán registradas tus subidas de nivel, logros y récords.</p> : (
               <ol className="relative space-y-3 border-l border-line pl-4">
                 {events.map((e) => (
                   <li key={e.id} className="relative">
                     <span className="absolute -left-[21px] top-1.5 h-2 w-2 rounded-full" style={{ background: e.type === "rank_up" ? "#fbbf24" : e.type === "achievement" ? "#f472b6" : e.type === "pr" ? "#22d3ee" : "#8b5cf6" }} />
                     <div className="text-sm font-medium">{e.title}</div>
-                    <div className="font-mono text-[10px] uppercase tracking-wider text-dim">{e.createdAt.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })} · {e.body}</div>
+                    <div className="font-mono text-[10px] uppercase tracking-wider text-dim">{e.createdAt.toLocaleDateString("es-ES", { month: "short", day: "numeric", year: "numeric" })} · {e.body}</div>
                   </li>
                 ))}
               </ol>
@@ -123,27 +123,27 @@ export default async function ProfilePage() {
 
         <div className="space-y-6">
           <Panel>
-            <SectionTitle kicker="Status" title="Attributes" />
+            <SectionTitle kicker="Estado" title="Atributos" />
             <AttributeRadar data={attrs.map((a) => ({ key: a.key, level: a.info.level }))} height={220} />
             <div className="mt-2 grid grid-cols-5 gap-1 text-center">
-              {attrs.map((a) => <div key={a.key}><div className="font-display text-xs font-bold" style={{ color: ATTRIBUTE_META[a.key].color }}>{a.key}</div><div className="font-display text-lg">{a.info.level}</div></div>)}
+              {attrs.map((a) => <div key={a.key}><div className="font-display text-xs font-bold" style={{ color: ATTRIBUTE_META[a.key].color }}>{ATTRIBUTE_META[a.key].short}</div><div className="font-display text-lg">{a.info.level}</div></div>)}
             </div>
           </Panel>
           <Panel>
-            <SectionTitle kicker="Top muscle groups" title="Muscle levels" />
+            <SectionTitle kicker="Grupos musculares top" title="Niveles musculares" />
             <ul className="space-y-2">
               {[...muscles].sort((a, b) => b.xp - a.xp).slice(0, 6).map((m) => (
                 <li key={m.muscle} className="flex items-center gap-3 text-sm">
                   <span className="w-24 text-muted">{MUSCLE_LABEL[m.muscle]}</span>
                   <ProgressBar value={m.info.progress} height={4} />
-                  <span className="w-10 text-right font-mono text-xs">Lv.{m.info.level}</span>
+                  <span className="w-10 text-right font-mono text-xs">Nv.{m.info.level}</span>
                 </li>
               ))}
             </ul>
           </Panel>
           <Panel>
-            <SectionTitle kicker="Trophies" title="Recent achievements" />
-            {unlocked.length === 0 ? <p className="text-sm text-muted">Complete your first workout to earn a trophy.</p> : (
+            <SectionTitle kicker="Trofeos" title="Logros recientes" />
+            {unlocked.length === 0 ? <p className="text-sm text-muted">Completa tu primer entrenamiento para ganar un trofeo.</p> : (
               <div className="flex flex-wrap gap-2">
                 {unlocked.slice(0, 8).map((u) => {
                   const a = ACHIEVEMENTS.find((x) => x.code === u.code);

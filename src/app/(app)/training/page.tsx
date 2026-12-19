@@ -14,7 +14,7 @@ import { StartWorkoutButton } from "@/components/training/start-workout-button";
 import { ActivityLogger } from "@/components/training/activity-logger";
 import { fmt } from "@/lib/utils/cn";
 
-export const metadata = { title: "Training" };
+export const metadata = { title: "Entrenamiento" };
 
 export default async function TrainingPage() {
   const user = await requireUser();
@@ -42,30 +42,30 @@ export default async function TrainingPage() {
 
   return (
     <div className="space-y-6">
-      <PageHeader kicker="Training" title="Dungeon gate" subtitle="Build routines, train with live tracking, and log cardio and mobility. Every completed set feeds your muscles, attributes and XP."
-        action={<div className="flex gap-2"><ButtonLink href="/training/library" variant="secondary"><BookOpen size={16} /> Exercise library</ButtonLink><StartWorkoutButton routineId={null} label="Freestyle" variant="secondary" /></div>} />
+      <PageHeader kicker="Entrenamiento" title="Puerta de la mazmorra" subtitle="Crea rutinas, entrena con seguimiento en directo y registra cardio y movilidad. Cada serie completada alimenta tus músculos, atributos y XP."
+        action={<div className="flex gap-2"><ButtonLink href="/training/library" variant="secondary"><BookOpen size={16} /> Biblioteca de ejercicios</ButtonLink><StartWorkoutButton routineId={null} label="Libre" variant="secondary" /></div>} />
 
       {active && (
         <Panel glow className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <div className="label-mono text-violet-soft">◆ Active session</div>
+            <div className="label-mono text-violet-soft">◆ Sesión activa</div>
             <div className="font-display text-lg font-semibold">{active.name}</div>
           </div>
-          <ButtonLink href={`/training/workout/${active.id}`}><Play size={16} /> Resume</ButtonLink>
+          <ButtonLink href={`/training/workout/${active.id}`}><Play size={16} /> Continuar</ButtonLink>
         </Panel>
       )}
 
       <div className="grid gap-6 lg:grid-cols-3">
         <div className="space-y-6 lg:col-span-2">
           <section>
-            <SectionTitle kicker="Your routines" title="Routines" action={
+            <SectionTitle kicker="Tus rutinas" title="Rutinas" action={
               <div className="flex gap-2">
-                <ButtonLink href="/ai?tab=plan" variant="ghost" size="sm"><Bot size={14} /> AI plan</ButtonLink>
-                <ButtonLink href="/training/routines/new" size="sm"><Plus size={14} /> New routine</ButtonLink>
+                <ButtonLink href="/ai?tab=plan" variant="ghost" size="sm"><Bot size={14} /> Plan con IA</ButtonLink>
+                <ButtonLink href="/training/routines/new" size="sm"><Plus size={14} /> Nueva rutina</ButtonLink>
               </div>
             } />
             {routines.length === 0 ? (
-              <EmptyState icon={<Dumbbell size={28} />} title="No routines yet" body="Add a proven split below, generate one with SYSTEM AI, or build your own." action={<ButtonLink href="/training/routines/new"><Plus size={16} /> Build a routine</ButtonLink>} />
+              <EmptyState icon={<Dumbbell size={28} />} title="Aún no tienes rutinas" body="Añade abajo una plantilla probada, genera una con SYSTEM AI o crea la tuya." action={<ButtonLink href="/training/routines/new"><Plus size={16} /> Crear una rutina</ButtonLink>} />
             ) : (
               <div className="grid gap-3 sm:grid-cols-2">
                 {routines.map((r) => (
@@ -74,10 +74,10 @@ export default async function TrainingPage() {
                       <div className="min-w-0">
                         <div className="flex items-center gap-2">
                           <h3 className="truncate font-display text-base font-semibold">{r.name}</h3>
-                          {r.source === "ai" && <Pill color="#a78bfa"><Sparkles size={10} /> AI</Pill>}
+                          {r.source === "ai" && <Pill color="#a78bfa"><Sparkles size={10} /> IA</Pill>}
                         </div>
                         <div className="mt-0.5 font-mono text-[10px] uppercase tracking-wider text-dim">
-                          {r.items.length} exercises · {r.items.reduce((a, i) => a + i.re.sets, 0)} sets
+                          {r.items.length} ejercicios · {r.items.reduce((a, i) => a + i.re.sets, 0)} series
                           {r.scheduledDays.length > 0 && ` · ${r.scheduledDays.map((d) => DAY_NAMES[d]).join(" ")}`}
                         </div>
                       </div>
@@ -85,7 +85,7 @@ export default async function TrainingPage() {
                     </div>
                     <div className="mt-3 flex flex-1 flex-wrap content-start gap-1.5">
                       {r.items.slice(0, 6).map((i) => <Pill key={i.re.id}>{i.ex.name}</Pill>)}
-                      {r.items.length > 6 && <Pill>+{r.items.length - 6} more</Pill>}
+                      {r.items.length > 6 && <Pill>+{r.items.length - 6} más</Pill>}
                     </div>
                     <StartWorkoutButton routineId={r.id} size="sm" className="mt-4 w-full" />
                   </Panel>
@@ -95,7 +95,7 @@ export default async function TrainingPage() {
           </section>
 
           <section>
-            <SectionTitle kicker="Predefined splits" title="Training splits" />
+            <SectionTitle kicker="Plantillas predefinidas" title="Plantillas de entrenamiento" />
             <div className="grid gap-3 sm:grid-cols-2">
               {SPLITS.map((s) => (
                 <div key={s.key} className="rounded-2xl border border-line bg-surface/50 p-4">
@@ -111,15 +111,15 @@ export default async function TrainingPage() {
                 </div>
               ))}
               <Link href="/training/routines/new" className="flex items-center justify-center gap-2 rounded-2xl border border-dashed border-line-strong p-4 text-sm text-muted transition hover:border-violet/40 hover:text-fg">
-                <Plus size={16} /> Custom split — build from scratch
+                <Plus size={16} /> Plantilla propia: créala desde cero
               </Link>
             </div>
           </section>
 
           <section>
-            <SectionTitle kicker="Training log" title="Workout history" />
+            <SectionTitle kicker="Registro de entrenamiento" title="Historial de entrenamientos" action={history.length > 0 ? <ButtonLink href="/training/history" variant="ghost" size="sm">Calendario y todas las sesiones</ButtonLink> : undefined} />
             {history.length === 0 ? (
-              <EmptyState icon={<Clock size={28} />} title="No completed workouts" body="Your finished sessions will appear here with volume, duration and XP." />
+              <EmptyState icon={<Clock size={28} />} title="Ningún entrenamiento completado" body="Aquí aparecerán tus sesiones terminadas con volumen, duración y XP." />
             ) : (
               <div className="space-y-2">
                 {history.map((h) => {
@@ -129,11 +129,11 @@ export default async function TrainingPage() {
                       <div className="min-w-0">
                         <div className="truncate font-medium">{h.name}</div>
                         <div className="font-mono text-[10px] uppercase tracking-wider text-dim">
-                          {h.startedAt.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" })} · {formatDuration(h.durationSec ?? 0)} · {h.completedSets} sets · {fmt(h.totalVolume)} kg
+                          {h.startedAt.toLocaleDateString("es-ES", { weekday: "short", month: "short", day: "numeric" })} · {formatDuration(h.durationSec ?? 0)} · {h.completedSets} series · {fmt(h.totalVolume)} kg
                         </div>
                       </div>
                       <div className="flex shrink-0 items-center gap-2">
-                        {prsIn > 0 && <Pill color="#f472b6"><Flame size={10} /> {prsIn} PR</Pill>}
+                        {prsIn > 0 && <Pill color="#f472b6"><Flame size={10} /> {prsIn} récord{prsIn > 1 ? "s" : ""}</Pill>}
                         <span className="font-display text-sm font-semibold text-violet-soft">+{h.xpAwarded} XP</span>
                       </div>
                     </Link>
@@ -146,24 +146,24 @@ export default async function TrainingPage() {
 
         <div className="space-y-6">
           <Panel>
-            <SectionTitle kicker="Quick log" title="Cardio · mobility · steps" />
+            <SectionTitle kicker="Registro rápido" title="Cardio · movilidad · pasos" />
             <ActivityLogger today={activities.map((a) => ({ id: a.id, type: a.type, subtype: a.subtype, durationMin: a.durationMin, distanceKm: a.distanceKm, steps: a.steps }))} />
           </Panel>
           <Panel>
-            <SectionTitle kicker="Hall of records" title="Personal records" />
+            <SectionTitle kicker="Salón de récords" title="Récords personales" action={prs.length > 0 ? <ButtonLink href="/training/records" variant="ghost" size="sm">Todos los récords</ButtonLink> : undefined} />
             {prs.length === 0 ? (
-              <p className="text-sm text-muted">Your first session on each exercise sets a baseline. Beat it to record a PR.</p>
+              <p className="text-sm text-muted">Tu primera sesión en cada ejercicio fija una marca base. Supérala para registrar un récord.</p>
             ) : (
               <ul className="space-y-2">
                 {prs.map(({ pr, ex }) => (
                   <li key={pr.id} className="flex items-center justify-between gap-2 border-b border-line pb-2 last:border-0">
                     <div className="min-w-0">
                       <Link href={`/training/library/${ex.slug}`} className="block truncate text-sm font-medium hover:text-violet-soft">{ex.name}</Link>
-                      <div className="font-mono text-[10px] text-dim">{pr.achievedAt.toLocaleDateString("en-US", { month: "short", day: "numeric" })}</div>
+                      <div className="font-mono text-[10px] text-dim">{pr.achievedAt.toLocaleDateString("es-ES", { month: "short", day: "numeric" })}</div>
                     </div>
                     <div className="text-right">
                       <div className="flex items-center gap-1 font-display text-sm font-semibold"><Trophy size={12} className="text-gold" /> {pr.weightKg > 0 ? `${pr.weightKg} kg × ${pr.reps}` : `${pr.reps} reps`}</div>
-                      {pr.weightKg > 0 && <div className="font-mono text-[10px] text-dim">e1RM {pr.e1rm.toFixed(1)} kg</div>}
+                      {pr.weightKg > 0 && <div className="font-mono text-[10px] text-dim">1RM est. {pr.e1rm.toFixed(1)} kg</div>}
                     </div>
                   </li>
                 ))}

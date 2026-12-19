@@ -13,7 +13,7 @@ export function exerciseIdsBySlug(slugs: string[]) {
 /** Creates one routine per split day and distributes them across the user's training days. */
 export function createRoutinesFromSplit(userId: string, key: string, trainingDays: number[]) {
   const split = SPLITS.find((s) => s.key === key);
-  if (!split) throw new Error("Unknown split.");
+  if (!split) throw new Error("Plantilla desconocida.");
   const ids = exerciseIdsBySlug(split.days.flatMap((d) => d.exercises.map((e) => e.slug)));
   const days = [...trainingDays].sort();
   const created: string[] = [];

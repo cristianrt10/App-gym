@@ -21,5 +21,5 @@ export function toEmbed(url: string): string | null {
 
 /** A search link (not a specific video) — never presented as a verified demonstration. */
 export function youtubeSearchUrl(name: string) {
-  return `https://www.youtube.com/results?search_query=${encodeURIComponent(`${name} exercise proper form`)}`;
+  return `https://www.youtube.com/results?search_query=${encodeURIComponent(`${name} ejercicio técnica correcta`)}`;
 }

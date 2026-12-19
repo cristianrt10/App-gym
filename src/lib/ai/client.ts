@@ -27,22 +27,26 @@ export function getAI(): Anthropic {
 
 export class AIOfflineError extends Error {
   constructor() {
-    super("SYSTEM AI is offline. Add ANTHROPIC_API_KEY to your environment to enable AI features.");
+    super("SYSTEM AI está desconectada. Añade ANTHROPIC_API_KEY a tu entorno para activar las funciones de IA.");
   }
 }
 
 export function aiErrorMessage(e: unknown): string {
   if (e instanceof AIOfflineError) return e.message;
-  if (e instanceof Anthropic.AuthenticationError) return "SYSTEM AI could not authenticate. Check ANTHROPIC_API_KEY.";
-  if (e instanceof Anthropic.RateLimitError) return "SYSTEM AI is rate limited. Try again in a minute.";
-  if (e instanceof Anthropic.BadRequestError) return `SYSTEM AI rejected the request: ${e.message}`;
-  if (e instanceof Anthropic.APIError) return `SYSTEM AI error (${e.status ?? "network"}). Try again shortly.`;
-  return e instanceof Error ? e.message : "SYSTEM AI request failed.";
+  if (e instanceof Anthropic.AuthenticationError) return "SYSTEM AI no se pudo autenticar. Revisa ANTHROPIC_API_KEY.";
+  if (e instanceof Anthropic.RateLimitError) return "SYSTEM AI ha alcanzado su límite de peticiones. Inténtalo de nuevo en un minuto.";
+  if (e instanceof Anthropic.BadRequestError) return `SYSTEM AI rechazó la petición: ${e.message}`;
+  if (e instanceof Anthropic.APIError) return `Error de SYSTEM AI (${e.status ?? "red"}). Inténtalo de nuevo en breve.`;
+  return e instanceof Error ? e.message : "La petición a SYSTEM AI ha fallado.";
 }
 
-export const SAFETY_RULES = `Safety rules you always follow:
+/** The app is in Spanish: every AI answer and every text field of structured output must be too. */
+export const LANGUAGE_RULE = `Language: the user speaks Spanish (Spain). Write ALL user-facing text in natural Spanish from Spain (es-ES, "tú" form, metric units), including every text field of structured/JSON output (names, notes, explanations, overviews). Keep exercise slugs, codes and enum values exactly as given. In this app the attributes are shown as FUE (fuerza), VIT (vitalidad), RES (resistencia), AGI (agilidad) and DIS (disciplina); the SYSTEM voice may use short uppercase lines in Spanish such as "ANÁLISIS COMPLETADO."`;
+
+export const SAFETY_RULES = `${LANGUAGE_RULE}
+Safety rules you always follow:
 - You are a fitness coach, not a doctor. For pain, injury, medical conditions, eating disorders or medication questions, recommend a qualified professional.
 - Always respect the user's stated injuries and limitations: never program exercises that load an injured area; suggest pain-free alternatives.
 - Never encourage training through sharp pain, extreme calorie restriction (below ~1200 kcal/day for women or ~1500 for men without medical supervision), dehydration, or excessive daily training volume.
 - Rest and recovery are part of progress. Recommend deloads and rest days when recovery data is poor.
-- Be honest about uncertainty. RPG stats in this app (STR, VIT, END, AGI, DISC, muscle levels) are gamified indicators, not clinical measurements.`;
+- Be honest about uncertainty. RPG stats in this app (FUE, VIT, RES, AGI, DIS, muscle levels) are gamified indicators, not clinical measurements.`;

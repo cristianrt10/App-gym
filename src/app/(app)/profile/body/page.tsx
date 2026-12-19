@@ -8,7 +8,7 @@ import { BarSeries, LineSeries } from "@/components/charts";
 import { MeasurementForm, MeasurementRowDelete } from "./measurement-form";
 import { PhotoSection } from "./photos";
 
-export const metadata = { title: "Body transformation" };
+export const metadata = { title: "Transformación corporal" };
 
 export default async function BodyPage() {
   const user = await requireUser();
@@ -35,44 +35,44 @@ export default async function BodyPage() {
   const strength = top.map((t) => ({
     name: t.name,
     data: db.select().from(schema.personalRecords).where(and(eq(schema.personalRecords.userId, user.id), eq(schema.personalRecords.exerciseId, t.exerciseId)))
-      .orderBy(asc(schema.personalRecords.achievedAt)).all().map((r) => ({ label: r.achievedAt.toLocaleDateString("en-US", { month: "short", day: "numeric" }), value: Math.round(r.e1rm * 10) / 10 })),
+      .orderBy(asc(schema.personalRecords.achievedAt)).all().map((r) => ({ label: r.achievedAt.toLocaleDateString("es-ES", { month: "short", day: "numeric" }), value: Math.round(r.e1rm * 10) / 10 })),
   }));
   const colors = ["#a78bfa", "#60a5fa", "#f472b6"];
 
   return (
     <div className="space-y-6">
-      <PageHeader kicker="Transformation tracker" title="Body transformation" subtitle="Track weight, body fat, measurements and photos alongside your strength and training frequency." />
+      <PageHeader kicker="Seguimiento de transformación" title="Transformación corporal" subtitle="Sigue tu peso, grasa corporal, medidas y fotos junto a tu fuerza y frecuencia de entrenamiento." />
       <div className="grid gap-6 lg:grid-cols-3">
         <Panel glow>
-          <SectionTitle kicker="New entry" title="Log measurements" />
+          <SectionTitle kicker="Nuevo registro" title="Registrar medidas" />
           <MeasurementForm />
         </Panel>
         <div className="space-y-6 lg:col-span-2">
           <Panel>
-            <SectionTitle kicker="History" title="Body weight" action={weight.length > 1 ? <span className="font-mono text-xs text-muted">{(weight.at(-1)!.value! - weight[0].value!).toFixed(1)} kg overall</span> : undefined} />
-            {weight.length ? <LineSeries data={weight} unit="kg" height={200} /> : <p className="text-sm text-muted">No weight entries yet.</p>}
+            <SectionTitle kicker="Historial" title="Peso corporal" action={weight.length > 1 ? <span className="font-mono text-xs text-muted">{(weight.at(-1)!.value! - weight[0].value!).toFixed(1)} kg en total</span> : undefined} />
+            {weight.length ? <LineSeries data={weight} unit="kg" height={200} /> : <p className="text-sm text-muted">Aún no hay registros de peso.</p>}
           </Panel>
           <Panel>
-            <SectionTitle kicker="History" title="Body fat %" />
-            {fat.length ? <LineSeries data={fat} unit="%" color="#f472b6" height={180} /> : <p className="text-sm text-muted">Optional — add body fat estimates to see a trend.</p>}
+            <SectionTitle kicker="Historial" title="Grasa corporal %" />
+            {fat.length ? <LineSeries data={fat} unit="%" color="#f472b6" height={180} /> : <p className="text-sm text-muted">Opcional: añade estimaciones de grasa corporal para ver la tendencia.</p>}
           </Panel>
         </div>
       </div>
 
       <div className="grid gap-6 lg:grid-cols-2">
         <Panel>
-          <SectionTitle kicker="Weekly training statistics" title="Workouts per week" />
+          <SectionTitle kicker="Estadísticas semanales" title="Entrenamientos por semana" />
           <BarSeries data={freq} unit="workouts" />
         </Panel>
         <Panel>
-          <SectionTitle kicker="Weekly training statistics" title="Volume per week (kg)" />
+          <SectionTitle kicker="Estadísticas semanales" title="Volumen por semana (kg)" />
           <BarSeries data={volume} unit="kg" color="#3b82f6" />
         </Panel>
       </div>
 
       <Panel>
         <SectionTitle kicker="Strength progression" title="Estimated 1RM — most improved lifts" />
-        {strength.length === 0 ? <p className="text-sm text-muted">Strength charts appear once you've logged weighted exercises across multiple sessions.</p> : (
+        {strength.length === 0 ? <p className="text-sm text-muted">Las gráficas de fuerza aparecen cuando registras ejercicios con peso en varias sesiones.</p> : (
           <div className="grid gap-6 md:grid-cols-3">
             {strength.map((s, i) => (
               <div key={s.name}><div className="mb-2 text-sm font-medium">{s.name}</div><LineSeries data={s.data} unit="kg" color={colors[i]} height={150} /></div>
@@ -82,16 +82,16 @@ export default async function BodyPage() {
       </Panel>
 
       <Panel>
-        <SectionTitle kicker="Progress photos · private" title="Photo comparison" />
+        <SectionTitle kicker="Fotos de progreso · privadas" title="Comparativa de fotos" />
         <PhotoSection photos={photos.map((p) => ({ id: p.id, day: p.day, path: p.filePath, pose: p.pose, note: p.note }))} />
       </Panel>
 
       <Panel>
-        <SectionTitle kicker="Log" title="Measurement history" />
-        {ms.length === 0 ? <EmptyState title="No measurements yet" /> : (
+        <SectionTitle kicker="Registro" title="Historial de medidas" />
+        {ms.length === 0 ? <EmptyState title="Aún no hay medidas" /> : (
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
-              <thead className="font-mono text-[10px] uppercase tracking-wider text-dim"><tr><th className="py-2 text-left">Day</th><th>Weight</th><th>BF%</th><th>Waist</th><th>Chest</th><th>Arm</th><th>Thigh</th><th>Hips</th><th /></tr></thead>
+              <thead className="font-mono text-[10px] uppercase tracking-wider text-dim"><tr><th className="py-2 text-left">Día</th><th>Peso</th><th>% GC</th><th>Cintura</th><th>Pecho</th><th>Brazo</th><th>Muslo</th><th>Cadera</th><th /></tr></thead>
               <tbody>
                 {[...ms].reverse().map((m) => (
                   <tr key={m.id} className="border-t border-line text-center">

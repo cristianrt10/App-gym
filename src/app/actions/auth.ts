@@ -11,8 +11,8 @@ import { ensureProgression } from "@/lib/game/engine";
 export type AuthState = { error?: string } | undefined;
 
 const credentials = z.object({
-  email: z.string().trim().toLowerCase().email("Enter a valid email address."),
-  password: z.string().min(8, "Password must be at least 8 characters.").max(200),
+  email: z.string().trim().toLowerCase().email("Introduce un email válido."),
+  password: z.string().min(8, "La contraseña debe tener al menos 8 caracteres.").max(200),
 });
 
 // Basic in-memory throttle per email (good enough for a single instance; use Redis when scaling out).
@@ -29,7 +29,7 @@ function recordFailure(email: string) {
 }
 
 export async function registerAction(_: AuthState, form: FormData): Promise<AuthState> {
-  const parsed = credentials.extend({ hunterName: z.string().trim().min(2, "Hunter name needs at least 2 characters.").max(24) }).safeParse({
+  const parsed = credentials.extend({ hunterName: z.string().trim().min(2, "El nombre de cazador necesita al menos 2 caracteres.").max(24) }).safeParse({
     email: form.get("email"),
     password: form.get("password"),
     hunterName: form.get("hunterName"),
@@ -37,7 +37,7 @@ export async function registerAction(_: AuthState, form: FormData): Promise<Auth
   if (!parsed.success) return { error: parsed.error.issues[0].message };
   const { email, password, hunterName } = parsed.data;
   const exists = db.select({ id: schema.users.id }).from(schema.users).where(eq(schema.users.email, email)).get();
-  if (exists) return { error: "An account with this email already exists." };
+  if (exists) return { error: "Ya existe una cuenta con este email." };
 
   const passwordHash = await bcrypt.hash(password, 11);
   const user = db.insert(schema.users).values({ email, passwordHash }).returning().get();
@@ -49,13 +49,13 @@ export async function registerAction(_: AuthState, form: FormData): Promise<Auth
 
 export async function loginAction(_: AuthState, form: FormData): Promise<AuthState> {
   const parsed = credentials.safeParse({ email: form.get("email"), password: form.get("password") });
-  if (!parsed.success) return { error: "Invalid email or password." };
+  if (!parsed.success) return { error: "Email o contraseña incorrectos." };
   const { email, password } = parsed.data;
-  if (throttled(email)) return { error: "Too many attempts. Try again in a few minutes." };
+  if (throttled(email)) return { error: "Demasiados intentos. Vuelve a probar en unos minutos." };
   const user = db.select().from(schema.users).where(eq(schema.users.email, email)).get();
   if (!user || !(await bcrypt.compare(password, user.passwordHash))) {
     recordFailure(email);
-    return { error: "Invalid email or password." };
+    return { error: "Email o contraseña incorrectos." };
   }
   attempts.delete(email);
   await createSession(user.id);

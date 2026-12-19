@@ -194,7 +194,7 @@ export const workoutSessions = sqliteTable(
     notes: text("notes"),
     /** Ordered plan snapshot: [{exerciseId, sets, repsMin, repsMax, weightKg, restSec}] */
     plan: text("plan", { mode: "json" })
-      .$type<{ exerciseId: string; sets: number; repsMin: number; repsMax: number; weightKg: number | null; restSec: number }[]>()
+      .$type<{ exerciseId: string; sets: number; repsMin: number; repsMax: number; weightKg: number | null; restSec: number; notes?: string | null }[]>()
       .notNull(),
   },
   (t) => [index("sessions_user").on(t.userId, t.startedAt)],

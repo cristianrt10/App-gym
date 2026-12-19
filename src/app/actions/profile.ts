@@ -16,7 +16,7 @@ const expKeys = Object.keys(EXPERIENCE) as [string, ...string[]];
 const equipKeys = Object.keys(EQUIPMENT) as [string, ...string[]];
 
 const onboardingSchema = z.object({
-  age: z.number().int().min(14, "You must be at least 14.").max(100),
+  age: z.number().int().min(14, "Debes tener al menos 14 años.").max(100),
   sex: z.enum(["male", "female", "unspecified"]),
   heightCm: z.number().min(120).max(230),
   weightKg: z.number().min(30).max(300),
@@ -24,9 +24,9 @@ const onboardingSchema = z.object({
   experience: z.enum(expKeys),
   goal: z.enum(goalKeys),
   activityLevel: z.enum(["sedentary", "light", "moderate", "high"]),
-  trainingDays: z.array(z.number().int().min(0).max(6)).min(1, "Pick at least one training day.").max(7),
+  trainingDays: z.array(z.number().int().min(0).max(6)).min(1, "Elige al menos un día de entrenamiento.").max(7),
   sessionMinutes: z.number().int().min(15).max(180),
-  equipment: z.array(z.enum(equipKeys)).min(1, "Pick at least one equipment option."),
+  equipment: z.array(z.enum(equipKeys)).min(1, "Elige al menos una opción de equipo."),
   injuries: z.string().max(1000).nullable(),
   preferences: z.string().max(1000).nullable(),
   starter: z.enum(["ppl", "upper_lower", "full_body", "arnold", "ai", "none"]),
@@ -57,7 +57,7 @@ export async function saveOnboarding(input: OnboardingInput): Promise<ActionResu
   db.insert(schema.bodyMeasurements).values({ userId, day: today, weightKg: d.weightKg, bodyFatPct: d.bodyFatPct }).run();
 
   if (d.starter !== "ai" && d.starter !== "none") createRoutinesFromSplit(userId, d.starter, d.trainingDays);
-  return { ok: true, events: [{ type: "info", title: "SYSTEM ACTIVATED", body: "Your daily missions are ready." }], data: { starter: d.starter } };
+  return { ok: true, events: [{ type: "info", title: "SISTEMA ACTIVADO", body: "Tus misiones diarias están listas." }], data: { starter: d.starter } };
 }
 
 const settingsSchema = z.object({
@@ -91,31 +91,31 @@ export async function updateSettings(input: SettingsInput): Promise<ActionResult
   db.update(schema.profiles).set({ ...d, hunterName: d.hunterName, injuries: d.injuries?.trim() || null, preferences: d.preferences?.trim() || null, updatedAt: new Date() })
     .where(eq(schema.profiles.userId, userId)).run();
   revalidatePath("/", "layout");
-  return { ok: true, events: [{ type: "info", title: "Profile updated", body: "The SYSTEM has recalibrated." }] };
+  return { ok: true, events: [{ type: "info", title: "Perfil actualizado", body: "El SISTEMA se ha recalibrado." }] };
 }
 
 export async function recalculateTargets(): Promise<ActionResult<{ calories: number; protein: number; carbs: number; fat: number }>> {
   const userId = await requireUserId();
   const p = db.select().from(schema.profiles).where(eq(schema.profiles.userId, userId)).get();
-  if (!p) return { ok: false, error: "Profile not found." };
+  if (!p) return { ok: false, error: "Perfil no encontrado." };
   const t = estimateTargets(p);
-  if (!t) return { ok: false, error: "Add age, height and weight first." };
+  if (!t) return { ok: false, error: "Primero añade edad, altura y peso." };
   db.update(schema.profiles).set({ calorieTarget: t.calories, proteinTarget: t.protein, carbTarget: t.carbs, fatTarget: t.fat }).where(eq(schema.profiles.userId, userId)).run();
-  return { ok: true, events: [{ type: "info", title: "Targets recalculated", body: `${t.calories} kcal · ${t.protein} g protein` }], data: t };
+  return { ok: true, events: [{ type: "info", title: "Objetivos recalculados", body: `${t.calories} kcal · ${t.protein} g de proteína` }], data: t };
 }
 
 export async function uploadAvatar(form: FormData): Promise<ActionResult> {
   const userId = await requireUserId();
   const file = form.get("file");
-  if (!(file instanceof File) || file.size === 0) return { ok: false, error: "Choose an image." };
+  if (!(file instanceof File) || file.size === 0) return { ok: false, error: "Elige una imagen." };
   try {
     const rel = await saveImage(userId, file, "avatar");
     const prev = db.select({ p: schema.profiles.avatarPath }).from(schema.profiles).where(eq(schema.profiles.userId, userId)).get();
     db.update(schema.profiles).set({ avatarPath: rel }).where(eq(schema.profiles.userId, userId)).run();
     if (prev?.p) await deleteImage(prev.p);
     revalidatePath("/", "layout");
-    return { ok: true, events: [{ type: "info", title: "Profile picture updated", body: "" }] };
+    return { ok: true, events: [{ type: "info", title: "Foto de perfil actualizada", body: "" }] };
   } catch (e) {
-    return { ok: false, error: e instanceof Error ? e.message : "Upload failed." };
+    return { ok: false, error: e instanceof Error ? e.message : "La subida ha fallado." };
   }
 }

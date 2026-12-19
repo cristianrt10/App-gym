@@ -27,7 +27,7 @@ export async function saveRecoveryAction(input: z.infer<typeof recoveryInput>): 
   const log = db.insert(schema.recoveryLogs).values({ userId: user.id, day, ...parsed.data })
     .onConflictDoUpdate({ target: [schema.recoveryLogs.userId, schema.recoveryLogs.day], set: { ...parsed.data } }).returning().get();
   const events = applyGrants(user.id, grantsForRecovery(log, user.profile), day);
-  return { ok: true, events: events.length ? events : [{ type: "info", title: "Recovery updated", body: "Today's check-in was already rewarded." }] };
+  return { ok: true, events: events.length ? events : [{ type: "info", title: "Recuperación actualizada", body: "El control de hoy ya había recibido recompensa." }] };
 }
 
 const measurementInput = z.object({
@@ -44,13 +44,13 @@ export async function saveMeasurementAction(input: z.infer<typeof measurementInp
   const user = await requireUser();
   const parsed = measurementInput.safeParse(input);
   if (!parsed.success) return { ok: false, error: `${String(parsed.error.issues[0].path[0])}: ${parsed.error.issues[0].message}` };
-  if (Object.values(parsed.data).every((v) => v == null)) return { ok: false, error: "Enter at least one measurement." };
+  if (Object.values(parsed.data).every((v) => v == null)) return { ok: false, error: "Introduce al menos una medida." };
   const day = userToday(user.profile);
   db.insert(schema.bodyMeasurements).values({ userId: user.id, day, ...parsed.data }).run();
   if (parsed.data.weightKg) db.update(schema.profiles).set({ weightKg: parsed.data.weightKg }).where(eq(schema.profiles.userId, user.id)).run();
   if (parsed.data.bodyFatPct) db.update(schema.profiles).set({ bodyFatPct: parsed.data.bodyFatPct }).where(eq(schema.profiles.userId, user.id)).run();
   const events = applyGrants(user.id, [], day); // achievements check
-  return { ok: true, events: [{ type: "info", title: "Measurement recorded", body: "" }, ...events] };
+  return { ok: true, events: [{ type: "info", title: "Medida registrada", body: "" }, ...events] };
 }
 
 export async function deleteMeasurementAction(id: string): Promise<ActionResult> {
@@ -64,24 +64,24 @@ export async function uploadPhotoAction(form: FormData): Promise<ActionResult> {
   const file = form.get("file");
   const pose = String(form.get("pose") ?? "front");
   const note = String(form.get("note") ?? "").slice(0, 200) || null;
-  if (!(file instanceof File) || file.size === 0) return { ok: false, error: "Choose a photo." };
-  if (!["front", "side", "back"].includes(pose)) return { ok: false, error: "Invalid pose." };
+  if (!(file instanceof File) || file.size === 0) return { ok: false, error: "Elige una foto." };
+  if (!["front", "side", "back"].includes(pose)) return { ok: false, error: "Pose no válida." };
   try {
     const rel = await saveImage(user.id, file, "progress");
     const day = userToday(user.profile);
     db.insert(schema.progressPhotos).values({ userId: user.id, day, filePath: rel, pose, note }).run();
     const events = applyGrants(user.id, [], day);
-    return { ok: true, events: [{ type: "info", title: "Progress photo saved", body: "Stored privately — only you can see it." }, ...events] };
+    return { ok: true, events: [{ type: "info", title: "Foto de progreso guardada", body: "Guardada de forma privada: solo tú puedes verla." }, ...events] };
   } catch (e) {
-    return { ok: false, error: e instanceof Error ? e.message : "Upload failed." };
+    return { ok: false, error: e instanceof Error ? e.message : "La subida ha fallado." };
   }
 }
 
 export async function deletePhotoAction(id: string): Promise<ActionResult> {
   const user = await requireUser();
   const p = db.select().from(schema.progressPhotos).where(and(eq(schema.progressPhotos.id, id), eq(schema.progressPhotos.userId, user.id))).get();
-  if (!p) return { ok: false, error: "Not found." };
+  if (!p) return { ok: false, error: "No encontrada." };
   db.delete(schema.progressPhotos).where(eq(schema.progressPhotos.id, id)).run();
   await deleteImage(p.filePath);
-  return { ok: true, events: [{ type: "info", title: "Photo deleted", body: "" }] };
+  return { ok: true, events: [{ type: "info", title: "Foto eliminada", body: "" }] };
 }

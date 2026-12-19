@@ -14,7 +14,7 @@ export function SectionTitle({ kicker, title, action, className }: { kicker?: st
   return (
     <div className={cn("mb-3 flex items-end justify-between gap-3", className)}>
       <div>
-        {kicker && <div className="label-mono mb-1">{kicker}</div>}
+        {kicker && <div className="label-mono kicker mb-1">{kicker}</div>}
         <h2 className="font-display text-lg font-semibold tracking-wide text-fg">{title}</h2>
       </div>
       {action}
@@ -54,14 +54,27 @@ export function ButtonLink({ variant = "primary", size = "md", className, ...res
   return <Link className={cn(btnBase, btnVariants[variant], btnSizes[size], className)} {...rest} />;
 }
 
-export function ProgressBar({ value, className, fillClassName, color, height = 8 }: { value: number; className?: string; fillClassName?: string; color?: string; height?: number }) {
+/**
+ * Progress gauge. XP-style bars (no `color`) get the violet→blue fill with a light sweep;
+ * pass `ticks` for a segmented "system gauge" look.
+ */
+export function ProgressBar({ value, className, fillClassName, color, height = 8, ticks, sheen }: { value: number; className?: string; fillClassName?: string; color?: string; height?: number; ticks?: boolean; sheen?: boolean }) {
   const pct = Math.max(0, Math.min(1, value)) * 100;
+  const withSheen = (sheen ?? !color) && pct > 0;
   return (
-    <div className={cn("relative w-full overflow-hidden rounded-full bg-white/[0.06]", className)} style={{ height }}>
+    <div
+      role="progressbar"
+      aria-valuemin={0}
+      aria-valuemax={100}
+      aria-valuenow={Math.round(pct)}
+      className={cn("relative w-full overflow-hidden rounded-full bg-white/[0.06] ring-1 ring-inset ring-white/[0.03]", className)}
+      style={{ height }}
+    >
       <div
-        className={cn("h-full rounded-full transition-[width] duration-1000 ease-out", !color && "xp-fill", fillClassName)}
-        style={{ width: `${pct}%`, ...(color ? { background: color, boxShadow: `0 0 12px ${color}66` } : {}) }}
+        className={cn("relative h-full rounded-full transition-[width] duration-1000 ease-[cubic-bezier(.2,.8,.2,1)]", !color && "xp-fill", withSheen && "sheen", fillClassName)}
+        style={{ width: `${pct}%`, ...(color ? { background: `linear-gradient(90deg, ${color}99, ${color})`, boxShadow: `0 0 12px ${color}55` } : {}) }}
       />
+      {ticks && <div className="ticks pointer-events-none absolute inset-0" />}
     </div>
   );
 }

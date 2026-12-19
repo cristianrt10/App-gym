@@ -2,7 +2,7 @@
  * Creates the DEMO hunter (demo@hunter.system) with ~6 weeks of simulated history.
  *
  * Demo data is isolated: the account is flagged `isDemo`, the app shows a banner while it is in use,
- * and it can only be entered through the "Explore demo" button (its password is random).
+ * and it can only be entered through the "Explorar el cazador de demo" button (its password is random).
  * All XP is produced by the real engine (same caps, ledger and anti-farming rules as real users),
  * driven day by day with simulated dates. Re-running replaces the demo account.
  */
@@ -34,10 +34,10 @@ const BASE_WEIGHT: Record<string, number> = {
 };
 
 const MEALS = {
-  breakfast: [["Oats, whey & banana", 520, 38, 70, 10], ["Eggs, toast & avocado", 560, 30, 38, 30], ["Greek yogurt bowl", 430, 35, 50, 9]],
-  lunch: [["Chicken, rice & broccoli", 650, 50, 75, 14], ["Beef burrito bowl", 720, 45, 80, 22], ["Tuna pasta salad", 610, 42, 70, 16]],
-  dinner: [["Salmon, potatoes & salad", 690, 44, 55, 30], ["Turkey chili", 620, 48, 52, 20], ["Tofu stir-fry with noodles", 640, 32, 85, 18]],
-  snack: [["Protein shake", 180, 30, 8, 3], ["Apple & peanut butter", 280, 8, 30, 16], ["Cottage cheese & berries", 220, 24, 18, 5]],
+  breakfast: [["Avena, whey y plátano", 520, 38, 70, 10], ["Huevos, tostada y aguacate", 560, 30, 38, 30], ["Bol de yogur griego", 430, 35, 50, 9]],
+  lunch: [["Pollo, arroz y brócoli", 650, 50, 75, 14], ["Bol de burrito de ternera", 720, 45, 80, 22], ["Ensalada de pasta con atún", 610, 42, 70, 16]],
+  dinner: [["Salmón, patatas y ensalada", 690, 44, 55, 30], ["Chili de pavo", 620, 48, 52, 20], ["Salteado de tofu con fideos", 640, 32, 85, 18]],
+  snack: [["Batido de proteína", 180, 30, 8, 3], ["Manzana con crema de cacahuete", 280, 8, 30, 16], ["Queso cottage con frutos rojos", 220, 24, 18, 5]],
 } as const;
 
 function utcTodayKey() { return new Date().toISOString().slice(0, 10); }
@@ -55,9 +55,9 @@ function main() {
   const base = { age: 28, sex: "male", heightCm: 180, weightKg: 82, bodyFatPct: 18, goal: "recomposition", activityLevel: "moderate" } as const;
   const t = estimateTargets(base)!;
   db.insert(schema.profiles).values({
-    userId: user.id, hunterName: "Demo Hunter", onboarded: true, ...base, experience: "intermediate",
+    userId: user.id, hunterName: "Cazador Demo", onboarded: true, ...base, experience: "intermediate",
     trainingDays: TRAINING_DAYS, sessionMinutes: 60, equipment: ["barbell", "dumbbell", "machine", "cable", "pullup_bar", "bench", "cardio_machine"], injuries: null,
-    preferences: "Prefers free weights.", timezone: "UTC",
+    preferences: "Prefiere peso libre.", timezone: "UTC",
     calorieTarget: t.calories, proteinTarget: t.protein, carbTarget: t.carbs, fatTarget: t.fat,
   }).run();
   const profile = db.select().from(schema.profiles).where(eq(schema.profiles.userId, user.id)).get()!;
@@ -160,9 +160,12 @@ function main() {
     }
 
     // Claim every mission completed today (and weekly ones on Sunday, the last day of the ISO week)
-    for (const m of listMissions(profile, day)) {
-      if (!m.complete || m.status === "claimed") continue;
-      if (m.period === "daily" || wd === 0) claimMission(profile, m.id, day);
+    // Two passes so the daily/weekly clear bonuses can complete after the others are claimed.
+    for (let pass = 0; pass < 2; pass++) {
+      for (const m of listMissions(profile, day)) {
+        if (!m.complete || m.status === "claimed") continue;
+        if (m.period === "daily" || wd === 0) claimMission(profile, m.id, day);
+      }
     }
     backdate(day);
   }

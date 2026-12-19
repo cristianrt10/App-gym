@@ -17,11 +17,11 @@ export default async function AIPage({ searchParams }: { searchParams: Promise<{
   const routines = listRoutines(user.id).map((r) => ({ id: r.id, name: r.name }));
   return (
     <div>
-      <PageHeader kicker="Personal trainer" title={<span className="flex items-center gap-3"><Bot className="text-violet-soft" size={32} /> SYSTEM AI</span>}
-        subtitle="Ask about training, nutrition, recovery and progression. SYSTEM AI sees your real profile, workouts, recovery and nutrition data." />
+      <PageHeader kicker="Entrenador personal" title={<span className="flex items-center gap-3"><Bot className="text-violet-soft" size={32} /> SYSTEM AI</span>}
+        subtitle="Pregunta sobre entrenamiento, nutrición, recuperación y progresión. SYSTEM AI ve tus datos reales de perfil, entrenamientos, recuperación y nutrición." />
       {!online && (
-        <Notice tone="warn" title="SYSTEM AI offline" className="mb-6">
-          AI features need an Anthropic API key. Add <code className="text-amber-100">ANTHROPIC_API_KEY=…</code> to your <code>.env</code> file and restart the server (see README). Everything else in the app works without it — no AI responses are simulated.
+        <Notice tone="warn" title="SYSTEM AI desconectada" className="mb-6">
+          Las funciones de IA necesitan una clave de API de Anthropic. Añade <code className="text-amber-100">ANTHROPIC_API_KEY=…</code> a tu archivo <code>.env</code> y reinicia el servidor (ver README). Todo lo demás funciona sin ella: no se simulan respuestas de IA.
         </Notice>
       )}
       <AIWorkspace online={online} model={AI_MODEL} initialTab={tab === "plan" ? "plan" : tab === "adapt" ? "adapt" : "chat"}

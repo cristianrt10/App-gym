@@ -6,7 +6,7 @@ import { startWorkoutAction } from "@/app/actions/training";
 import { useGameAction } from "@/components/system/notifications";
 import { Button, type ButtonProps } from "@/components/ui";
 
-export function StartWorkoutButton({ routineId, label = "Start workout", ...rest }: { routineId: string | null; label?: string } & Omit<ButtonProps, "onClick">) {
+export function StartWorkoutButton({ routineId, label = "Empezar entrenamiento", ...rest }: { routineId: string | null; label?: string } & Omit<ButtonProps, "onClick">) {
   const router = useRouter();
   const { run, pending } = useGameAction();
   return (

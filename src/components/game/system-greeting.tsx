@@ -1,28 +1,35 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { motion } from "motion/react";
+import { useState } from "react";
+import { TypeText } from "@/components/fx";
 
-/** Typewriter-style SYSTEM message. */
+/** SYSTEM boot message: each line types out after the previous one finishes. */
 export function SystemGreeting({ lines }: { lines: string[] }) {
-  const [shown, setShown] = useState(0);
-  useEffect(() => {
-    if (shown >= lines.length) return;
-    const t = setTimeout(() => setShown((s) => s + 1), shown === 0 ? 250 : 650);
-    return () => clearTimeout(t);
-  }, [shown, lines.length]);
+  const [step, setStep] = useState(0);
   return (
-    <div className="space-y-1">
+    <div className="space-y-1.5" aria-label={lines.join(" ")}>
       {lines.map((l, i) => (
-        <motion.div
+        <div
           key={l}
-          initial={{ opacity: 0, x: -6 }}
-          animate={i < shown ? { opacity: 1, x: 0 } : { opacity: 0, x: -6 }}
-          transition={{ duration: 0.35 }}
-          className={i === 0 ? "font-display text-2xl font-bold tracking-[0.12em] sm:text-3xl" : "font-mono text-[12px] uppercase tracking-[0.2em] text-violet-200/80"}
+          aria-hidden
+          className={
+            i === 0
+              ? "min-h-[1.2em] font-display text-[26px] font-bold leading-tight tracking-[0.1em] sm:text-4xl"
+              : "min-h-[1.5em] font-mono text-[11.5px] uppercase tracking-[0.2em] text-violet-200/80 sm:text-[12px]"
+          }
         >
-          {i === 0 ? <span className="text-gradient">{l}</span> : <>▸ {l}</>}
-        </motion.div>
+          {i <= step &&
+            (i === 0 ? (
+              <span className="text-gradient drop-shadow-[0_0_18px_rgba(139,92,246,0.35)]">
+                <TypeText text={l} speed={38} delay={200} cursor={false} onDone={() => setStep((s) => Math.max(s, 1))} />
+              </span>
+            ) : (
+              <>
+                <span className="text-violet-soft">▸ </span>
+                <TypeText text={l} speed={22} delay={120} cursor={i === Math.min(step, lines.length - 1)} onDone={() => setStep((s) => Math.max(s, i + 1))} />
+              </>
+            ))}
+        </div>
       ))}
     </div>
   );

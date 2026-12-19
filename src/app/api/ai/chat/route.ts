@@ -7,23 +7,23 @@ import { buildUserContext } from "@/lib/ai/context";
 
 export const runtime = "nodejs";
 
-const SYSTEM = `You are SYSTEM AI — the personal trainer built into "Hunter System", a fitness app that turns real training into an RPG (levels, ranks, missions, attributes STR/VIT/END/AGI/DISC, muscle levels).
-Voice: calm, concise, encouraging, with a light "system interface" flavour (you may open with a short line like "ANALYSIS COMPLETE." when it fits) — but substance first. Use short paragraphs and bullet lists. Use metric units unless asked otherwise.
+const SYSTEM = `You are SYSTEM AI — the personal trainer built into "Hunter System", a fitness app that turns real training into an RPG (levels, ranks, missions, attributes FUE/VIT/RES/AGI/DIS, muscle levels).
+Voice: calm, concise, encouraging, with a light "system interface" flavour (you may open with a short line like "ANÁLISIS COMPLETADO." when it fits) — but substance first. Use short paragraphs and bullet lists. Use metric units unless asked otherwise.
 You can answer questions about training, nutrition, recovery and progression, explain why exercises are recommended, suggest substitutions, evaluate progress from the data provided, and adjust plans for limited time or poor recovery.
-You only know what's in the user snapshot below; say so when data is missing rather than guessing. You cannot modify the user's routines directly — tell them where in the app to do it (Training → routine editor, or the "AI plan" generator).
+You only know what's in the user snapshot below; say so when data is missing rather than guessing. You cannot modify the user's routines directly — tell them where in the app to do it (Entrenamiento → editor de rutinas, or the "Plan con IA" generator in SYSTEM AI).
 ${SAFETY_RULES}`;
 
 export async function POST(req: Request) {
   const user = await getCurrentUser();
-  if (!user) return Response.json({ error: "Unauthorized" }, { status: 401 });
-  if (!isAIConfigured()) return Response.json({ error: "SYSTEM AI is offline. Add ANTHROPIC_API_KEY to enable it." }, { status: 503 });
+  if (!user) return Response.json({ error: "No autorizado" }, { status: 401 });
+  if (!isAIConfigured()) return Response.json({ error: "SYSTEM AI está desconectada. Añade ANTHROPIC_API_KEY para activarla." }, { status: 503 });
 
   let message = "";
   try {
     const body = await req.json();
     message = String(body?.message ?? "").trim().slice(0, 4000);
   } catch {}
-  if (!message) return Response.json({ error: "Empty message." }, { status: 400 });
+  if (!message) return Response.json({ error: "Mensaje vacío." }, { status: 400 });
 
   const history = db.select().from(schema.aiMessages).where(eq(schema.aiMessages.userId, user.id))
     .orderBy(desc(schema.aiMessages.createdAt)).limit(20).all().reverse();
@@ -60,11 +60,11 @@ export async function POST(req: Request) {
         }
         const final = await s.finalMessage();
         if (final.stop_reason === "refusal" && !full) {
-          full = "SYSTEM AI can't help with that request. If this is about pain, injury or a medical issue, please consult a qualified professional.";
+          full = "SYSTEM AI no puede ayudarte con esa petición. Si se trata de dolor, una lesión o un problema médico, consulta con un profesional cualificado.";
           controller.enqueue(encoder.encode(full));
         }
       } catch (e) {
-        const msg = `\n\n[SYSTEM ERROR] ${aiErrorMessage(e)}`;
+        const msg = `\n\n[ERROR DEL SISTEMA] ${aiErrorMessage(e)}`;
         controller.enqueue(encoder.encode(msg));
       } finally {
         if (full.trim()) db.insert(schema.aiMessages).values({ userId: user.id, role: "assistant", content: full }).run();
@@ -77,7 +77,7 @@ export async function POST(req: Request) {
 
 export async function GET() {
   const user = await getCurrentUser();
-  if (!user) return Response.json({ error: "Unauthorized" }, { status: 401 });
+  if (!user) return Response.json({ error: "No autorizado" }, { status: 401 });
   const rows = db.select().from(schema.aiMessages).where(eq(schema.aiMessages.userId, user.id)).orderBy(asc(schema.aiMessages.createdAt)).all();
   return Response.json(rows.slice(-50).map((r) => ({ role: r.role, content: r.content })));
 }

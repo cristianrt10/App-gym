@@ -4,7 +4,7 @@ import { db, schema } from "@/lib/db";
 import { getCurrentUser } from "@/lib/auth/session";
 import { AuthForm } from "../auth-form";
 
-export const metadata = { title: "Sign in" };
+export const metadata = { title: "Iniciar sesión" };
 
 export default async function LoginPage() {
   if (await getCurrentUser()) redirect("/home");

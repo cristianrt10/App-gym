@@ -29,21 +29,21 @@ export function CustomExerciseForm() {
         e.preventDefault();
         run(() => createExerciseAction({ name, category, primary, secondary, equipment, difficulty, instructions, videoUrl: videoUrl || null }), { onSuccess: (slug) => slug && router.push(`/training/library/${slug}`) });
       }}>
-        <Field label="Name"><input className={inputCls} value={name} onChange={(e) => setName(e.target.value)} required maxLength={60} placeholder="e.g. Landmine press" /></Field>
+        <Field label="Nombre"><input className={inputCls} value={name} onChange={(e) => setName(e.target.value)} required maxLength={60} placeholder="p. ej. Press landmine" /></Field>
         <div className="grid grid-cols-3 gap-3">
-          <Field label="Category">
+          <Field label="Categoría">
             <select className={inputCls} value={category} onChange={(e) => setCategory(e.target.value as typeof category)}>
-              <option value="strength">Strength</option><option value="cardio">Cardio</option><option value="mobility">Mobility</option>
+              <option value="strength">Fuerza</option><option value="cardio">Cardio</option><option value="mobility">Movilidad</option>
             </select>
           </Field>
-          <Field label="Equipment">
+          <Field label="Material">
             <select className={inputCls} value={equipment} onChange={(e) => setEquipment(e.target.value)}>
               {Object.entries(EQUIPMENT).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
             </select>
           </Field>
-          <Field label="Difficulty">
+          <Field label="Dificultad">
             <select className={inputCls} value={difficulty} onChange={(e) => setDifficulty(e.target.value as typeof difficulty)}>
-              <option value="beginner">Beginner</option><option value="intermediate">Intermediate</option><option value="advanced">Advanced</option>
+              <option value="beginner">Principiante</option><option value="intermediate">Intermedio</option><option value="advanced">Avanzado</option>
             </select>
           </Field>
         </div>
@@ -52,7 +52,7 @@ export function CustomExerciseForm() {
           const set = kind === "primary" ? setPrimary : setSecondary;
           return (
             <div key={kind}>
-              <div className="label-mono mb-1.5">{kind} muscles</div>
+              <div className="label-mono mb-1.5">Músculos {kind === "primary" ? "principales" : "secundarios"}</div>
               <div className="flex flex-wrap gap-1.5">
                 {MUSCLES.map((m) => (
                   <button key={m} type="button" onClick={() => toggle(list, set, m)}
@@ -64,9 +64,9 @@ export function CustomExerciseForm() {
             </div>
           );
         })}
-        <Field label="Instructions" hint="One step per line."><textarea rows={4} className={inputCls} value={instructions} onChange={(e) => setInstructions(e.target.value)} /></Field>
-        <Field label="Demonstration video (optional)" hint="A YouTube or Vimeo link you trust. Must be https://."><input className={inputCls} value={videoUrl} onChange={(e) => setVideoUrl(e.target.value)} placeholder="https://" /></Field>
-        <Button type="submit" disabled={pending} className="w-full">{pending && <Loader2 size={14} className="animate-spin" />} Create exercise</Button>
+        <Field label="Instrucciones" hint="Un paso por línea."><textarea rows={4} className={inputCls} value={instructions} onChange={(e) => setInstructions(e.target.value)} /></Field>
+        <Field label="Vídeo de demostración (opcional)" hint="Un enlace de YouTube o Vimeo de confianza. Debe empezar por https://."><input className={inputCls} value={videoUrl} onChange={(e) => setVideoUrl(e.target.value)} placeholder="https://" /></Field>
+        <Button type="submit" disabled={pending} className="w-full">{pending && <Loader2 size={14} className="animate-spin" />} Crear ejercicio</Button>
       </form>
     </Panel>
   );

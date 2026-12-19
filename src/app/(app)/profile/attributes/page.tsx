@@ -12,11 +12,11 @@ import { fmt } from "@/lib/utils/cn";
 export const metadata = { title: "Attributes" };
 
 const TIPS: Record<AttributeKey, string[]> = {
-  STR: ["Add a small amount of weight or one rep versus last session (progressive overload).", "Keep compound lifts in the 5–10 rep range for most working sets.", "Personal records grant bonus STR — but never grind reps with broken form."],
-  VIT: ["Log a recovery check-in every day — it takes 20 seconds.", "Aim for sleep within an hour of your target.", "Plan at least one or two true rest days per week."],
-  END: ["Accumulate 150+ minutes of moderate cardio per week.", "Walking counts — log your daily steps.", "Build distance gradually (roughly ≤10% per week)."],
-  AGI: ["10 minutes of mobility after training is enough to progress.", "Prioritise hips, thoracic spine and shoulders.", "Try yoga or a mobility flow on rest days."],
-  DISC: ["Claim your daily missions — each one adds DISC.", "Complete workouts on your scheduled days.", "Log every meal, even imperfect ones."],
+  STR: ["Añade un poco de peso o una repetición respecto a la última sesión (sobrecarga progresiva).", "Mantén los ejercicios compuestos entre 5 y 10 repeticiones en la mayoría de series efectivas.", "Los récords personales dan FUE extra, pero nunca fuerces repeticiones con mala técnica."],
+  VIT: ["Registra tu chequeo de recuperación cada día: son 20 segundos.", "Intenta dormir a menos de una hora de tu objetivo.", "Planifica al menos uno o dos días de descanso real por semana."],
+  END: ["Acumula más de 150 minutos de cardio moderado por semana.", "Caminar cuenta: registra tus pasos diarios.", "Aumenta la distancia poco a poco (≤10 % por semana, aprox.)."],
+  AGI: ["10 minutos de movilidad tras entrenar bastan para progresar.", "Prioriza caderas, columna torácica y hombros.", "Prueba yoga o una rutina de movilidad en los días de descanso."],
+  DISC: ["Reclama tus misiones diarias: cada una suma DIS.", "Completa los entrenamientos en tus días programados.", "Registra cada comida, aunque no sea perfecta."],
 };
 
 export default async function AttributesPage() {
@@ -37,7 +37,7 @@ export default async function AttributesPage() {
 
   return (
     <div className="space-y-6">
-      <PageHeader kicker="Status window" title="Attributes" subtitle="Five independent attributes grow from real habits. Each has its own level, XP and history." />
+      <PageHeader kicker="Ventana de estado" title="Atributos" subtitle="Cinco atributos independientes que crecen con hábitos reales. Cada uno tiene su propio nivel, XP e historial." />
       <div className="grid gap-6 lg:grid-cols-3">
         <Panel glow className="lg:col-span-1">
           <AttributeRadar data={attrs.map((a) => ({ key: a.key, level: a.info.level }))} height={280} />
@@ -46,7 +46,7 @@ export default async function AttributesPage() {
           {attrs.map((a) => (
             <a key={a.key} href={`#${a.key}`} className="panel block p-4 transition hover:border-violet/40">
               <div className="flex items-baseline justify-between">
-                <span className="font-display text-2xl font-bold" style={{ color: ATTRIBUTE_META[a.key].color }}>{a.key}</span>
+                <span className="font-display text-2xl font-bold" style={{ color: ATTRIBUTE_META[a.key].color }}>{ATTRIBUTE_META[a.key].short}</span>
                 <span className="font-display text-3xl font-bold">{a.info.level}</span>
               </div>
               <div className="text-xs text-muted">{ATTRIBUTE_META[a.key].name}</div>
@@ -66,7 +66,7 @@ export default async function AttributesPage() {
           <Panel key={a.key} id={a.key} className="scroll-mt-24">
             <div className="flex flex-wrap items-end justify-between gap-3">
               <div>
-                <div className="label-mono" style={{ color: meta.color }}>◆ {a.key}</div>
+                <div className="label-mono" style={{ color: meta.color }}>◆ {meta.short}</div>
                 <h2 className="font-display text-2xl font-bold">{meta.name} · Lv. {a.info.level}</h2>
                 <p className="text-sm text-muted">{meta.description}</p>
               </div>
@@ -74,7 +74,7 @@ export default async function AttributesPage() {
             </div>
             <div className="mt-4 grid gap-6 lg:grid-cols-5">
               <div className="lg:col-span-3">
-                <div className="label-mono mb-2">Total XP · last 60 days</div>
+                <div className="label-mono mb-2">XP total · últimos 60 días</div>
                 <LineSeries data={series} unit="XP" color={meta.color} height={180} />
               </div>
               <div className="space-y-4 lg:col-span-2">
@@ -94,7 +94,7 @@ export default async function AttributesPage() {
         );
       })}
 
-      <Notice tone="info" title="Important">These attributes are gamified indicators of your habits and training, not clinical or scientifically validated measurements of physical ability.</Notice>
+      <Notice tone="info" title="Importante">Estos atributos son indicadores gamificados de tus hábitos y entrenamiento, no mediciones clínicas ni científicamente validadas de tu capacidad física.</Notice>
     </div>
   );
 }

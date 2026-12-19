@@ -96,7 +96,7 @@ function applyCredits(userId: string, credited: Map<string, number>, events: Gam
       const newLevel = statLevel(Math.max(0, (before?.xp ?? 0) + amount)).level;
       if (newLevel > prevLevel) {
         events.push({ type: "muscle_up", muscle, level: newLevel });
-        addEvent(userId, "muscle_up", `${MUSCLE_LABEL[muscle as MuscleKey] ?? muscle} reached Lv. ${newLevel}`, "Muscle progression increased.", { muscle, level: newLevel });
+        addEvent(userId, "muscle_up", `${MUSCLE_LABEL[muscle as MuscleKey] ?? muscle} alcanza Nv. ${newLevel}`, "Progresión muscular aumentada.", { muscle, level: newLevel });
       }
     } else {
       const before = db
@@ -114,7 +114,7 @@ function applyCredits(userId: string, credited: Map<string, number>, events: Gam
       if (newLevel > prevLevel) {
         events.push({ type: "attribute_up", key: target, level: newLevel });
         const name = ATTRIBUTE_META[target as AttributeKey]?.name ?? target;
-        addEvent(userId, "attribute_up", `${target} increased to Lv. ${newLevel}`, `${name} has grown stronger.`, { key: target, level: newLevel });
+        addEvent(userId, "attribute_up", `${ATTRIBUTE_META[target as AttributeKey]?.short ?? target} sube a Nv. ${newLevel}`, `${name} se ha fortalecido.`, { key: target, level: newLevel });
       }
     }
   }
@@ -158,7 +158,7 @@ export function applyGrants(userId: string, grants: Grant[], today: string): Gam
     const credited = writeLedger(userId, grants);
     applyCredits(userId, credited, events);
     const hunterGain = credited.get("HUNTER") ?? 0;
-    if (hunterGain > 0) events.unshift({ type: "xp", amount: hunterGain, label: grants.find((g) => g.target === "HUNTER")?.description ?? "XP gained" });
+    if (hunterGain > 0) events.unshift({ type: "xp", amount: hunterGain, label: grants.find((g) => g.target === "HUNTER")?.description ?? "XP obtenida" });
 
     // Streak + milestone bonuses
     const streak = computeStreak(userId, today);
@@ -170,13 +170,13 @@ export function applyGrants(userId: string, grants: Grant[], today: string): Gam
     if (streak > statsBefore.streak && STREAK_MILESTONES.includes(streak)) {
       const startDay = addDays(today, -(streak - 1));
       const bonus = writeLedger(userId, [
-        { target: "HUNTER", amount: streak * 10, source: "streak", sourceKey: `streak:${streak}:${startDay}`, description: `${streak}-day streak bonus`, day: today },
-        { target: "DISC", amount: streak * 4, source: "streak", sourceKey: `streak:${streak}:${startDay}`, description: `${streak}-day streak`, day: today },
+        { target: "HUNTER", amount: streak * 10, source: "streak", sourceKey: `streak:${streak}:${startDay}`, description: `Bonus por racha de ${streak} días`, day: today },
+        { target: "DISC", amount: streak * 4, source: "streak", sourceKey: `streak:${streak}:${startDay}`, description: `Racha de ${streak} días`, day: today },
       ]);
       applyCredits(userId, bonus, events);
       if (bonus.get("HUNTER")) {
-        events.push({ type: "info", title: `${streak}-DAY STREAK`, body: `Consistency rewarded: +${bonus.get("HUNTER")} XP` });
-        addEvent(userId, "streak", `${streak}-day streak`, `Bonus +${bonus.get("HUNTER")} XP`, { streak });
+        events.push({ type: "info", title: `RACHA DE ${streak} DÍAS`, body: `Constancia recompensada: +${bonus.get("HUNTER")} XP` });
+        addEvent(userId, "streak", `Racha de ${streak} días`, `Bonus +${bonus.get("HUNTER")} XP`, { streak });
       }
     }
 
@@ -191,11 +191,11 @@ export function applyGrants(userId: string, grants: Grant[], today: string): Gam
       if (p.current >= p.target) {
         db.insert(schema.userAchievements).values({ userId, code: a.code, unlockedAt: new Date() }).onConflictDoNothing().run();
         const c = writeLedger(userId, [
-          { target: "HUNTER", amount: a.xp, source: "achievement", sourceKey: `achievement:${a.code}`, description: `Achievement: ${a.title}`, day: today },
+          { target: "HUNTER", amount: a.xp, source: "achievement", sourceKey: `achievement:${a.code}`, description: `Logro: ${a.title}`, day: today },
         ]);
         applyCredits(userId, c, events);
         events.push({ type: "achievement", code: a.code, title: a.title, xp: a.xp });
-        addEvent(userId, "achievement", `Achievement unlocked: ${a.title}`, a.description, { code: a.code });
+        addEvent(userId, "achievement", `Logro desbloqueado: ${a.title}`, a.description, { code: a.code });
       }
     }
 
@@ -204,7 +204,7 @@ export function applyGrants(userId: string, grants: Grant[], today: string): Gam
     const levelAfter = hunterLevel(statsAfter.totalXp).level;
     if (levelAfter > levelBefore) {
       events.push({ type: "level_up", level: levelAfter });
-      addEvent(userId, "level_up", `Level up! Lv. ${levelAfter}`, `You reached level ${levelAfter}.`, { level: levelAfter });
+      addEvent(userId, "level_up", `¡Subida de nivel! Nv. ${levelAfter}`, `Has alcanzado el nivel ${levelAfter}.`, { level: levelAfter });
     }
     const fresh = collectStats(userId);
     const rank = computeRank({
@@ -217,7 +217,7 @@ export function applyGrants(userId: string, grants: Grant[], today: string): Gam
     const finalRank: Rank = RANKS.indexOf(rank) > RANKS.indexOf(statsAfter.rank as Rank) ? rank : (statsAfter.rank as Rank);
     if (finalRank !== statsAfter.rank) {
       events.push({ type: "rank_up", rank: finalRank });
-      addEvent(userId, "rank_up", `Rank up: ${rankDef(finalRank).title}`, rankDef(finalRank).reward, { rank: finalRank });
+      addEvent(userId, "rank_up", `Ascenso de rango: ${rankDef(finalRank).title}`, rankDef(finalRank).reward, { rank: finalRank });
     }
     db.update(schema.hunterStats).set({ level: levelAfter, rank: finalRank }).where(eq(schema.hunterStats.userId, userId)).run();
 

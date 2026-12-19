@@ -12,16 +12,16 @@ export function RoutineActions({ id }: { id: string }) {
   const [confirm, setConfirm] = useState(false);
   return (
     <div className="flex items-center gap-1">
-      <Link href={`/training/routines/${id}`} className="rounded-lg p-2 text-dim transition hover:bg-white/5 hover:text-fg" aria-label="Edit routine"><Pencil size={15} /></Link>
-      <button disabled={pending} onClick={() => run(() => duplicateRoutineAction(id))} className="rounded-lg p-2 text-dim transition hover:bg-white/5 hover:text-fg" aria-label="Duplicate routine">
+      <Link href={`/training/routines/${id}`} className="rounded-lg p-2 text-dim transition hover:bg-white/5 hover:text-fg" aria-label="Editar rutina"><Pencil size={15} /></Link>
+      <button disabled={pending} onClick={() => run(() => duplicateRoutineAction(id))} className="rounded-lg p-2 text-dim transition hover:bg-white/5 hover:text-fg" aria-label="Duplicar rutina">
         {pending ? <Loader2 size={15} className="animate-spin" /> : <Copy size={15} />}
       </button>
       {confirm ? (
         <button onClick={() => run(() => deleteRoutineAction(id))} onBlur={() => setConfirm(false)} autoFocus className="rounded-lg bg-danger/15 px-2 py-1 font-mono text-[10px] uppercase tracking-wider text-danger">
-          Confirm delete
+          Confirmar borrado
         </button>
       ) : (
-        <button onClick={() => setConfirm(true)} className="rounded-lg p-2 text-dim transition hover:bg-danger/10 hover:text-danger" aria-label="Delete routine"><Trash2 size={15} /></button>
+        <button onClick={() => setConfirm(true)} className="rounded-lg p-2 text-dim transition hover:bg-danger/10 hover:text-danger" aria-label="Eliminar rutina"><Trash2 size={15} /></button>
       )}
     </div>
   );
@@ -31,7 +31,7 @@ export function TemplateButton({ splitKey }: { splitKey: string }) {
   const { run, pending } = useGameAction();
   return (
     <Button variant="secondary" size="sm" disabled={pending} onClick={() => run(() => createFromTemplateAction(splitKey))}>
-      {pending ? <Loader2 size={14} className="animate-spin" /> : <Plus size={14} />} Add split
+      {pending ? <Loader2 size={14} className="animate-spin" /> : <Plus size={14} />} Añadir plantilla
     </Button>
   );
 }

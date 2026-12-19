@@ -10,7 +10,7 @@ import { DAY_NAMES, EQUIPMENT, EXPERIENCE, GOALS } from "@/lib/game/constants";
 import { SPLITS } from "@/lib/data/splits";
 import { cn } from "@/lib/utils/cn";
 
-const STEPS = ["Body", "Objective", "Schedule", "Equipment", "Limitations", "Starting plan"];
+const STEPS = ["Cuerpo", "Objetivo", "Horario", "Equipo", "Limitaciones", "Plan inicial"];
 
 type Form = {
   age: string; sex: "male" | "female" | "unspecified"; heightCm: string; weightKg: string; bodyFatPct: string;
@@ -35,13 +35,13 @@ export function Wizard({ hunterName, aiAvailable }: { hunterName: string; aiAvai
 
   function validateStep(): string | null {
     if (step === 0) {
-      if (!f.age || +f.age < 14 || +f.age > 100) return "Enter an age between 14 and 100.";
-      if (!f.heightCm || +f.heightCm < 120 || +f.heightCm > 230) return "Enter your height in cm (120–230).";
-      if (!f.weightKg || +f.weightKg < 30 || +f.weightKg > 300) return "Enter your weight in kg (30–300).";
-      if (f.bodyFatPct && (+f.bodyFatPct < 3 || +f.bodyFatPct > 60)) return "Body fat should be between 3% and 60%, or left empty.";
+      if (!f.age || +f.age < 14 || +f.age > 100) return "Introduce una edad entre 14 y 100.";
+      if (!f.heightCm || +f.heightCm < 120 || +f.heightCm > 230) return "Introduce tu altura en cm (120–230).";
+      if (!f.weightKg || +f.weightKg < 30 || +f.weightKg > 300) return "Introduce tu peso en kg (30–300).";
+      if (f.bodyFatPct && (+f.bodyFatPct < 3 || +f.bodyFatPct > 60)) return "La grasa corporal debe estar entre el 3 % y el 60 %, o déjala vacía.";
     }
-    if (step === 2 && f.trainingDays.length === 0) return "Pick at least one training day.";
-    if (step === 3 && f.equipment.length === 0) return "Pick at least one option.";
+    if (step === 2 && f.trainingDays.length === 0) return "Elige al menos un día de entrenamiento.";
+    if (step === 3 && f.equipment.length === 0) return "Elige al menos una opción.";
     return null;
   }
 
@@ -71,9 +71,9 @@ export function Wizard({ hunterName, aiAvailable }: { hunterName: string; aiAvai
   return (
     <div className="mx-auto max-w-2xl">
       <div className="mb-8 text-center animate-fade-up">
-        <div className="label-mono text-violet-soft">◆ System initialization</div>
-        <h1 className="mt-2 font-display text-3xl font-bold uppercase tracking-wide sm:text-4xl">Hello, {hunterName}.</h1>
-        <p className="mt-2 text-sm text-muted">Answer a few questions so the SYSTEM can calibrate your missions, targets and training.</p>
+        <div className="label-mono text-violet-soft">◆ Inicialización del sistema</div>
+        <h1 className="mt-2 font-display text-3xl font-bold uppercase tracking-wide sm:text-4xl">Hola, {hunterName}.</h1>
+        <p className="mt-2 text-sm text-muted">Responde unas preguntas para que el SISTEMA calibre tus misiones, metas y entrenamiento.</p>
       </div>
 
       <div className="mb-6 flex gap-1.5">
@@ -90,33 +90,33 @@ export function Wizard({ hunterName, aiAvailable }: { hunterName: string; aiAvai
           <motion.div key={step} initial={{ opacity: 0, x: 16 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -16 }} transition={{ duration: 0.2 }}>
             {step === 0 && (
               <div className="space-y-4">
-                <StepTitle n={1} title="Physical profile" sub="Used to estimate calorie and protein targets. You can change these any time." />
+                <StepTitle n={1} title="Perfil físico" sub="Se usa para estimar tus metas de calorías y proteína. Puedes cambiarlo cuando quieras." />
                 <div className="grid grid-cols-2 gap-3">
-                  <Field label="Age"><input inputMode="numeric" className={inputCls} value={f.age} onChange={(e) => set("age", e.target.value.replace(/\D/g, ""))} placeholder="28" /></Field>
-                  <Field label="Sex (for estimates)">
+                  <Field label="Edad"><input inputMode="numeric" className={inputCls} value={f.age} onChange={(e) => set("age", e.target.value.replace(/\D/g, ""))} placeholder="28" /></Field>
+                  <Field label="Sexo (para las estimaciones)">
                     <select className={inputCls} value={f.sex} onChange={(e) => set("sex", e.target.value as Form["sex"])}>
-                      <option value="unspecified">Prefer not to say</option><option value="male">Male</option><option value="female">Female</option>
+                      <option value="unspecified">Prefiero no decirlo</option><option value="male">Hombre</option><option value="female">Mujer</option>
                     </select>
                   </Field>
-                  <Field label="Height (cm)"><input inputMode="decimal" className={inputCls} value={f.heightCm} onChange={(e) => set("heightCm", e.target.value)} placeholder="178" /></Field>
-                  <Field label="Weight (kg)"><input inputMode="decimal" className={inputCls} value={f.weightKg} onChange={(e) => set("weightKg", e.target.value)} placeholder="76" /></Field>
-                  <Field label="Body fat % (optional)" className="col-span-2"><input inputMode="decimal" className={inputCls} value={f.bodyFatPct} onChange={(e) => set("bodyFatPct", e.target.value)} placeholder="Leave empty if unknown" /></Field>
+                  <Field label="Altura (cm)"><input inputMode="decimal" className={inputCls} value={f.heightCm} onChange={(e) => set("heightCm", e.target.value)} placeholder="178" /></Field>
+                  <Field label="Peso (kg)"><input inputMode="decimal" className={inputCls} value={f.weightKg} onChange={(e) => set("weightKg", e.target.value)} placeholder="76" /></Field>
+                  <Field label="Grasa corporal % (opcional)" className="col-span-2"><input inputMode="decimal" className={inputCls} value={f.bodyFatPct} onChange={(e) => set("bodyFatPct", e.target.value)} placeholder="Déjalo vacío si no lo sabes" /></Field>
                 </div>
               </div>
             )}
             {step === 1 && (
               <div className="space-y-5">
-                <StepTitle n={2} title="Objective" sub="Your main goal shapes training volume, missions and nutrition." />
+                <StepTitle n={2} title="Objetivo" sub="Tu objetivo principal define el volumen de entrenamiento, las misiones y la nutrición." />
                 <Choice options={Object.entries(GOALS)} value={f.goal} onChange={(v) => set("goal", v)} />
-                <div className="label-mono">Training experience</div>
+                <div className="label-mono">Experiencia entrenando</div>
                 <Choice options={Object.entries(EXPERIENCE)} value={f.experience} onChange={(v) => set("experience", v)} cols={1} />
-                <div className="label-mono">Daily activity outside training</div>
-                <Choice options={[["sedentary", "Mostly sitting"], ["light", "Lightly active"], ["moderate", "Moderately active"], ["high", "Very active job"]]} value={f.activityLevel} onChange={(v) => set("activityLevel", v as Form["activityLevel"])} />
+                <div className="label-mono">Actividad diaria fuera del entreno</div>
+                <Choice options={[["sedentary", "Casi siempre sentado"], ["light", "Poco activo"], ["moderate", "Moderadamente activo"], ["high", "Trabajo muy activo"]]} value={f.activityLevel} onChange={(v) => set("activityLevel", v as Form["activityLevel"])} />
               </div>
             )}
             {step === 2 && (
               <div className="space-y-5">
-                <StepTitle n={3} title="Schedule" sub="Rest days get recovery missions instead of training missions." />
+                <StepTitle n={3} title="Horario" sub="Los días de descanso tienen misiones de recuperación en lugar de entrenamiento." />
                 <div className="grid grid-cols-7 gap-1.5">
                   {DAY_NAMES.map((d, i) => (
                     <button key={d} type="button" onClick={() => toggle("trainingDays", i)}
@@ -125,8 +125,8 @@ export function Wizard({ hunterName, aiAvailable }: { hunterName: string; aiAvai
                     </button>
                   ))}
                 </div>
-                <div className="text-xs text-muted">{f.trainingDays.length} training days · {7 - f.trainingDays.length} rest days per week</div>
-                <Field label="Session duration (minutes)">
+                <div className="text-xs text-muted">{f.trainingDays.length} días de entreno · {7 - f.trainingDays.length} días de descanso por semana</div>
+                <Field label="Duración de la sesión (minutos)">
                   <input type="range" min={20} max={120} step={5} value={f.sessionMinutes} onChange={(e) => set("sessionMinutes", e.target.value)} className="w-full accent-violet-500" />
                   <div className="mt-1 font-display text-lg">{f.sessionMinutes} min</div>
                 </Field>
@@ -134,7 +134,7 @@ export function Wizard({ hunterName, aiAvailable }: { hunterName: string; aiAvai
             )}
             {step === 3 && (
               <div className="space-y-4">
-                <StepTitle n={4} title="Available equipment" sub="Plans and substitutions only use what you have." />
+                <StepTitle n={4} title="Equipo disponible" sub="Los planes y sustituciones solo usan lo que tienes." />
                 <div className="grid grid-cols-2 gap-2">
                   {Object.entries(EQUIPMENT).map(([k, label]) => (
                     <button key={k} type="button" onClick={() => toggle("equipment", k)}
@@ -147,26 +147,26 @@ export function Wizard({ hunterName, aiAvailable }: { hunterName: string; aiAvai
             )}
             {step === 4 && (
               <div className="space-y-4">
-                <StepTitle n={5} title="Limitations & preferences" sub="SYSTEM AI will never program exercises that load an injured area." />
-                <Field label="Injuries or physical limitations">
-                  <textarea rows={3} className={inputCls} value={f.injuries} onChange={(e) => set("injuries", e.target.value)} placeholder="e.g. Left shoulder impingement — overhead pressing hurts" />
+                <StepTitle n={5} title="Limitaciones y preferencias" sub="SYSTEM AI nunca programará ejercicios que carguen una zona lesionada." />
+                <Field label="Lesiones o limitaciones físicas">
+                  <textarea rows={3} className={inputCls} value={f.injuries} onChange={(e) => set("injuries", e.target.value)} placeholder="p. ej. Pinzamiento en el hombro izquierdo: me duele el press por encima de la cabeza" />
                 </Field>
-                <Field label="Exercise preferences">
-                  <textarea rows={3} className={inputCls} value={f.preferences} onChange={(e) => set("preferences", e.target.value)} placeholder="e.g. Love deadlifts, dislike running, prefer dumbbells" />
+                <Field label="Preferencias de ejercicio">
+                  <textarea rows={3} className={inputCls} value={f.preferences} onChange={(e) => set("preferences", e.target.value)} placeholder="p. ej. Me encanta el peso muerto, no me gusta correr, prefiero mancuernas" />
                 </Field>
-                <Notice tone="info">If you have a medical condition or a recent injury, check with a qualified professional before starting a new program.</Notice>
+                <Notice tone="info">Si tienes una afección médica o una lesión reciente, consulta a un profesional cualificado antes de empezar un programa nuevo.</Notice>
               </div>
             )}
             {step === 5 && (
               <div className="space-y-4">
-                <StepTitle n={6} title="Starting plan" sub="Choose a proven split now — you can edit everything later." />
+                <StepTitle n={6} title="Plan inicial" sub="Elige ahora una rutina probada: podrás editarlo todo más tarde." />
                 <div className="space-y-2">
                   {SPLITS.map((s) => (
                     <PlanOption key={s.key} active={f.starter === s.key} onClick={() => set("starter", s.key as Form["starter"])} title={s.name} meta={s.daysPerWeek} body={s.description} />
                   ))}
                   <PlanOption active={f.starter === "ai"} onClick={() => aiAvailable && set("starter", "ai")} disabled={!aiAvailable}
-                    title="Generate with SYSTEM AI" meta={aiAvailable ? "Personalized" : "Offline"} body={aiAvailable ? "A plan built around your goal, schedule, equipment and limitations, with explanations." : "Add ANTHROPIC_API_KEY to enable AI-generated plans."} icon={<Sparkles size={14} />} />
-                  <PlanOption active={f.starter === "none"} onClick={() => set("starter", "none")} title="I'll build my own" meta="Custom" body="Start with an empty routine list and use the workout builder." />
+                    title="Generar con SYSTEM AI" meta={aiAvailable ? "Personalizado" : "Desconectada"} body={aiAvailable ? "Un plan hecho a medida de tu objetivo, horario, equipo y limitaciones, con explicaciones." : "Añade ANTHROPIC_API_KEY para activar los planes generados por IA."} icon={<Sparkles size={14} />} />
+                  <PlanOption active={f.starter === "none"} onClick={() => set("starter", "none")} title="Lo crearé yo" meta="Personalizado" body="Empieza con la lista de rutinas vacía y usa el creador de entrenamientos." />
                 </div>
               </div>
             )}
@@ -176,11 +176,11 @@ export function Wizard({ hunterName, aiAvailable }: { hunterName: string; aiAvai
         {error && <Notice tone="danger" className="mt-5">{error}</Notice>}
 
         <div className="mt-8 flex items-center justify-between">
-          <Button variant="ghost" onClick={() => setStep((s) => Math.max(0, s - 1))} disabled={step === 0 || pending}><ArrowLeft size={16} /> Back</Button>
+          <Button variant="ghost" onClick={() => setStep((s) => Math.max(0, s - 1))} disabled={step === 0 || pending}><ArrowLeft size={16} /> Atrás</Button>
           {step < STEPS.length - 1 ? (
-            <Button onClick={next}>Continue <ArrowRight size={16} /></Button>
+            <Button onClick={next}>Continuar <ArrowRight size={16} /></Button>
           ) : (
-            <Button onClick={submit} disabled={pending}>{pending ? <Loader2 size={16} className="animate-spin" /> : <Sparkles size={16} />} Activate System</Button>
+            <Button onClick={submit} disabled={pending}>{pending ? <Loader2 size={16} className="animate-spin" /> : <Sparkles size={16} />} Activar Sistema</Button>
           )}
         </div>
       </div>
@@ -191,7 +191,7 @@ export function Wizard({ hunterName, aiAvailable }: { hunterName: string; aiAvai
 function StepTitle({ n, title, sub }: { n: number; title: string; sub: string }) {
   return (
     <div className="mb-2">
-      <div className="label-mono">Step {n} / {STEPS.length}</div>
+      <div className="label-mono">Paso {n} / {STEPS.length}</div>
       <h2 className="mt-1 font-display text-xl font-semibold">{title}</h2>
       <p className="mt-0.5 text-sm text-muted">{sub}</p>
     </div>
@@ -225,7 +225,7 @@ function PlanOption({ active, onClick, title, meta, body, disabled, icon }: { ac
 }
 
 function Activated({ name }: { name: string }) {
-  const lines = ["SYSTEM ACTIVATED.", `HELLO, ${name.toUpperCase()}.`, "YOUR DAILY MISSIONS ARE READY.", "YOUR EVOLUTION STARTS NOW."];
+  const lines = ["SISTEMA ACTIVADO.", `HOLA, ${name.toUpperCase()}.`, "TUS MISIONES DIARIAS ESTÁN LISTAS.", "TU EVOLUCIÓN EMPIEZA AHORA."];
   const [shown, setShown] = useState(0);
   useEffect(() => {
     const t = setInterval(() => setShown((s) => Math.min(lines.length, s + 1)), 550);

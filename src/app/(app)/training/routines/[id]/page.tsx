@@ -5,7 +5,7 @@ import { toLite } from "@/lib/exercise-lite";
 import { Notice, PageHeader } from "@/components/ui";
 import { RoutineBuilder } from "../builder";
 
-export const metadata = { title: "Edit routine" };
+export const metadata = { title: "Editar rutina" };
 
 export default async function EditRoutinePage({ params }: { params: Promise<{ id: string }> }) {
   const user = await requireUser();
@@ -15,8 +15,8 @@ export default async function EditRoutinePage({ params }: { params: Promise<{ id
   const { routine, items } = data;
   return (
     <div>
-      <PageHeader kicker="Workout builder" title={routine.name} subtitle="Edit exercises, sets, reps, weights and rest periods." />
-      {routine.aiRationale && <Notice tone="demo" title="SYSTEM AI rationale" className="mb-5 whitespace-pre-line">{routine.aiRationale}</Notice>}
+      <PageHeader kicker="Constructor de entrenamientos" title={routine.name} subtitle="Edita ejercicios, series, repeticiones, pesos y descansos." />
+      {routine.aiRationale && <Notice tone="demo" title="Explicación de SYSTEM AI" className="mb-5 whitespace-pre-line">{routine.aiRationale}</Notice>}
       <RoutineBuilder
         exercises={visibleExercises(user.id).map(toLite)}
         initial={{

@@ -8,7 +8,7 @@ export const PlanSchema = z.object({
   safetyNotes: z.string().describe("How the plan respects the user's injuries/limitations, or general safety notes"),
   days: z.array(
     z.object({
-      name: z.string().describe("e.g. 'Push A' or 'Full Body 1'"),
+      name: z.string().describe("In Spanish, e.g. 'Empuje A' or 'Cuerpo completo 1'"),
       weekday: z.number().int().describe("0=Sunday … 6=Saturday, chosen from the user's training days"),
       focus: z.string(),
       exercises: z.array(
@@ -42,21 +42,34 @@ export const AdaptSchema = z.object({
 });
 export type AIAdapt = z.infer<typeof AdaptSchema>;
 
+const MealItemSchema = z.object({
+  name: z.string(),
+  quantity: z.string().describe("Human-readable portion in Spanish, e.g. '1 taza', '150 g'"),
+  grams: z.number().describe("Estimated grams, or 0 if unknown"),
+  calories: z.number(),
+  protein: z.number(),
+  carbs: z.number(),
+  fat: z.number(),
+  fiber: z.number(),
+});
+
 export const MealSchema = z.object({
   mealName: z.string(),
   confidence: z.enum(["low", "medium", "high"]),
   notes: z.string().describe("Assumptions made about portions, cooking oil, hidden ingredients"),
-  items: z.array(
+  items: z.array(MealItemSchema),
+});
+export type AIMeal = z.infer<typeof MealSchema>;
+
+export const MealSuggestionSchema = z.object({
+  summary: z.string().describe("One or two sentences on what the user still needs today and the idea behind the options"),
+  suggestions: z.array(
     z.object({
       name: z.string(),
-      quantity: z.string().describe("Human-readable portion, e.g. '1 cup', '150 g'"),
-      grams: z.number().describe("Estimated grams, or 0 if unknown"),
-      calories: z.number(),
-      protein: z.number(),
-      carbs: z.number(),
-      fat: z.number(),
-      fiber: z.number(),
+      why: z.string().describe("One sentence on how it fits the remaining targets and goal"),
+      prepMinutes: z.number().int(),
+      items: z.array(MealItemSchema),
     }),
   ),
 });
-export type AIMeal = z.infer<typeof MealSchema>;
+export type AIMealSuggestions = z.infer<typeof MealSuggestionSchema>;
