@@ -42,6 +42,10 @@ Hunter System is an installable web app (PWA). Once it's hosted over HTTPS, open
 
 The same `Dockerfile` works on Fly.io, Render (paid plan with a disk) or any Docker host. Just mount persistent storage at `/data`.
 
+### Android app (APK)
+
+`mobile/` is a Capacitor shell that opens the hosted app in a native WebView (app id `com.cristianrt10.huntersystem`). Pushing changes under `mobile/` runs `.github/workflows/android.yml`, which builds a signed release APK and publishes it as the `android-latest` release (`HunterSystem.apk`). The APK loads the live server, so app updates reach the phone without reinstalling. Set the repository secrets `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD` and `ANDROID_KEY_ALIAS` for stable signing. Without them, each build uses a new key, so you'd have to uninstall before installing a newer APK.
+
 ## Environment variables
 
 | Variable | Required | Purpose |
