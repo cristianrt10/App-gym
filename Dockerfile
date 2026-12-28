@@ -22,7 +22,6 @@ COPY --from=build /app/.next ./.next
 COPY --from=build /app/public ./public
 COPY --from=build /app/drizzle ./drizzle
 COPY --from=build /app/next.config.ts ./
-# Persistent data (SQLite + private uploads) lives in /data — mount a volume there.
-VOLUME ["/data"]
+# Persistent data (SQLite + private uploads) lives in /data — mount a volume there (Railway rejects the VOLUME instruction).
 EXPOSE 3000
 CMD ["sh", "-c", "npx next start -p ${PORT:-3000}"]
