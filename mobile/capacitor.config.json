@@ -1,0 +1,14 @@
+{
+  "appId": "com.cristianrt10.huntersystem",
+  "appName": "Hunter System",
+  "webDir": "www",
+  "server": {
+    "url": "https://hunter-system-app.up.railway.app/home",
+    "allowNavigation": ["hunter-system-app.up.railway.app"],
+    "errorPath": "offline.html"
+  },
+  "android": {
+    "backgroundColor": "#030305",
+    "allowMixedContent": false
+  }
+}

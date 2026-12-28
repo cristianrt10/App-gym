@@ -1,0 +1,17 @@
+{
+  "name": "hunter-system-android",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Android app shell for Hunter System (loads the hosted app in a native WebView).",
+  "scripts": {
+    "sync": "cap sync android"
+  },
+  "dependencies": {
+    "@capacitor/android": "^9.2.1",
+    "@capacitor/app": "^9.0.3",
+    "@capacitor/core": "^9.2.1"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^9.2.1"
+  }
+}
